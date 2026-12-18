@@ -718,6 +718,10 @@
             <span class="block text-xs font-bold text-slate-700 mb-1.5">Анги</span>
             <input id="registration-class" required maxlength="20" placeholder="Жишээ: 10А" class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-eco-500" />
           </label>
+          <label class="block sm:col-span-3">
+            <span class="block text-xs font-bold text-slate-700 mb-1.5">Нууц үг</span>
+            <input id="registration-password" required type="password" minlength="6" maxlength="64" autocomplete="new-password" placeholder="6+ тэмдэгт" class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-eco-500" />
+          </label>
         </div>
 
         <label for="registration-media" class="block rounded-2xl border-2 border-dashed border-eco-200 bg-eco-50/60 p-4 text-center cursor-pointer">
@@ -786,7 +790,7 @@
           userName: 'Саруул',
           className: '10А',
           category: 'Хуванцар',
-          xp: 25,
+          xp: 10,
           location: 'Спорт заалны орчим',
           note: 'Сагсны талбайн дэргэдээс 4 сав түүж ангиллаа.',
           timestamp: 'Өнөөдөр, 10:15',
@@ -800,7 +804,7 @@
           userName: 'Тэмүүлэн',
           className: '11Б',
           category: 'Шил',
-          xp: 30,
+          xp: 15,
           location: 'Сургуулийн хашаа',
           note: 'Гадна хашааны булангаас лаазнууд цуглуулсан.',
           timestamp: 'Өнөөдөр, 09:40',
@@ -814,7 +818,7 @@
           userName: 'Номин-Эрдэнэ',
           className: '12А',
           category: 'Цаасан хог',
-          xp: 20,
+          xp: 5,
           location: 'Номын сан',
           note: 'Номын сангийн урд хаягдал цаас цэгцэллээ.',
           timestamp: 'Өчигдөр, 15:20',
@@ -895,6 +899,38 @@
       }
     }
 
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = atob(base64);
+      return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
+    }
+
+    async function subscribeToServerPush() {
+      const token = localStorage.getItem('eco_auth_token');
+      if (!token || !('serviceWorker' in navigator)) return;
+      try {
+        const keyResponse = await fetch('/api/push/vapid-public-key');
+        const { publicKey } = await keyResponse.json();
+        if (!publicKey) return;
+        const registration = await navigator.serviceWorker.ready;
+        let subscription = await registration.pushManager.getSubscription();
+        if (!subscription) {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(publicKey)
+          });
+        }
+        await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(subscription)
+        });
+      } catch (error) {
+        console.warn('Push subscription failed', error);
+      }
+    }
+
     function enableDailyReminder() {
       if (!('Notification' in window)) {
         showToast('Энэ browser notification дэмждэггүй', '🔕');
@@ -907,6 +943,7 @@
         if (permission === 'granted') {
           showToast('Өдөр тутмын сануулга идэвхжлээ', '🔔');
           scheduleDailyReminder();
+          subscribeToServerPush();
         } else {
           showToast('Notification зөвшөөрөл олгогдоогүй', '🔕');
         }
@@ -1314,6 +1351,20 @@
       const item = state.feed.find(f => f.id === feedId);
       if (!item) return;
       if (!item.liked) {
+        const token = localStorage.getItem('eco_auth_token');
+        if (token && !item.id.startsWith('f_')) {
+          fetch(`/api/submissions/${item.id}/verify`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` }
+          }).then(async response => {
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Баталгаажуулж чадсангүй');
+            showToast('Зураг баталгаажууллаа! +2 XP', '👏');
+            saveState();
+            renderFeed();
+          }).catch(error => showToast(error.message, '⚠️'));
+          return;
+        }
         item.liked = true;
         item.likes += 1;
         state.currentUser.xp += 2;
@@ -1509,6 +1560,34 @@
       }
       const locationVal = document.getElementById('location-select').value;
       const noteVal = document.getElementById('note-input').value.trim();
+      const token = localStorage.getItem('eco_auth_token');
+      if (token) {
+        const formData = new FormData();
+        formData.append('category', selectedCategory);
+        formData.append('location', locationVal);
+        formData.append('note', noteVal);
+        formData.append('binPhotoConfirmed', 'true');
+        formData.append('media', selectedMediaFile);
+        fetch('/api/submissions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData
+        }).then(async response => {
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'Оруулгыг илгээж чадсангүй');
+          showToast('Зураг илгээгдлээ. Админ баталгаажуулна.', '🧾');
+          uploadedPhotoDataUrl = null;
+          selectedMediaFile = null;
+          photoInput.value = '';
+          photoPreviewWrap.classList.add('hidden');
+          photoPlaceholder.classList.remove('hidden');
+          binPhotoConfirm.checked = false;
+          updateSubmitMediaState();
+          setFeedFilter('Бүгд');
+          switchTab('feed');
+        }).catch(error => showToast(error.message, '⚠️'));
+        return;
+      }
       const newEntry = {
         id: 'f_' + Date.now(),
         userName: state.currentUser.name,
@@ -1571,6 +1650,7 @@
     const registrationName = document.getElementById('registration-name');
     const registrationClass = document.getElementById('registration-class');
     const registrationSchool = document.getElementById('registration-school');
+    const registrationPassword = document.getElementById('registration-password');
     const registrationMedia = document.getElementById('registration-media');
     const registrationMediaPlaceholder = document.getElementById('registration-media-placeholder');
     const registrationMediaPreview = document.getElementById('registration-media-preview');
@@ -1603,7 +1683,7 @@
       const name = registrationName.value.trim();
       const className = registrationClass.value.trim();
       const schoolName = registrationSchool.value.trim();
-      if (!name || !className || !schoolName) return;
+      if (!name || !className || !schoolName || !registrationPassword.value) return;
 
       state.currentUser.name = name;
       state.currentUser.schoolName = schoolName;
@@ -1631,6 +1711,18 @@
           badges: 1,
         });
       }
+
+      fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, className, schoolName, password: registrationPassword.value })
+      }).then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Бүртгэх боломжгүй');
+        localStorage.setItem('eco_auth_token', data.token);
+        state.currentUser.id = data.user.id;
+        state.currentUser.role = data.user.role;
+      }).catch(error => showToast(error.message, '⚠️'));
 
       saveState();
       registrationModal.classList.add('hidden');

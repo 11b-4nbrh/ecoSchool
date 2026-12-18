@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eco School — Админ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900">
+  <main class="mx-auto max-w-6xl p-4 sm:p-8">
+    <header class="mb-6 flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase text-sky-700">Eco School Admin</p>
+        <h1 class="text-2xl font-extrabold">Баталгаажуулалтын самбар</h1>
+      </div>
+      <button id="logout-btn" class="hidden rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold">Гарах</button>
+    </header>
+
+    <section id="login-panel" class="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-extrabold">Админ нэвтрэх</h2>
+      <form id="login-form" class="mt-4 space-y-3">
+        <input id="admin-name" required placeholder="Админ нэр" class="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+        <input id="admin-school" required placeholder="Сургууль" class="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+        <input id="admin-password" required type="password" placeholder="Нууц үг" class="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+        <button class="w-full rounded-xl bg-sky-700 px-4 py-3 text-sm font-bold text-white">Нэвтрэх</button>
+      </form>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div id="summary" class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-5"></div>
+      <div id="pending-list" class="grid gap-4 md:grid-cols-2"></div>
+    </section>
+  </main>
+
+  <script>
+    const tokenKey = 'eco_admin_token';
+    const loginPanel = document.getElementById('login-panel');
+    const dashboard = document.getElementById('dashboard');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    function authHeaders() {
+      return { Authorization: `Bearer ${localStorage.getItem(tokenKey)}` };
+    }
+
+    async function loadDashboard() {
+      const [summaryResponse, submissionsResponse] = await Promise.all([
+        fetch('/api/admin/summary', { headers: authHeaders() }),
+        fetch('/api/admin/submissions', { headers: authHeaders() })
+      ]);
+      if (summaryResponse.status === 401 || submissionsResponse.status === 403) {
+        localStorage.removeItem(tokenKey);
+        loginPanel.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        return;
+      }
+      const summary = await summaryResponse.json();
+      const submissions = await submissionsResponse.json();
+      loginPanel.classList.add('hidden');
+      dashboard.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+      document.getElementById('summary').innerHTML = [
+        ['Нийт хэрэглэгч', summary.users], ['Нийт оруулга', summary.submissions],
+        ['Хүлээгдэж буй', summary.pending], ['Батлагдсан', summary.approved], ['Татгалзсан', summary.rejected]
+      ].map(([label, value]) => `<article class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-xs font-bold text-slate-500">${label}</p><p class="mt-1 text-2xl font-extrabold text-sky-700">${value}</p></article>`).join('');
+
+      const pending = submissions.filter(item => item.status === 'pending');
+      document.getElementById('pending-list').innerHTML = pending.length ? pending.map(item => `
+        <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          ${/^image\//.test(item.mediaType)
+            ? `<img src="${item.mediaUrl}" alt="${item.category}" class="h-64 w-full object-cover" />`
+            : `<video src="${item.mediaUrl}" controls class="h-64 w-full object-cover"></video>`}
+          <div class="p-4">
+            <div class="flex items-center justify-between"><h3 class="font-extrabold">${item.userName} • ${item.className}</h3><span class="text-xs font-bold text-sky-700">${item.xp} XP</span></div>
+            <p class="mt-1 text-sm text-slate-600">${item.category} • ${item.location}</p>
+            ${item.note ? `<p class="mt-2 text-sm text-slate-700">${item.note}</p>` : ''}
+            <div class="mt-4 flex gap-2">
+              <button onclick="reviewSubmission('${item.id}','approved')" class="flex-1 rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-bold text-white">Батлах</button>
+              <button onclick="reviewSubmission('${item.id}','rejected')" class="flex-1 rounded-xl bg-red-600 px-3 py-2.5 text-sm font-bold text-white">Татгалзах</button>
+            </div>
+          </div>
+        </article>
+      `).join('') : `<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Хүлээгдэж буй оруулга алга.</div>`;
+    }
+
+    window.reviewSubmission = async (id, action) => {
+      const response = await fetch(`/api/submissions/${id}/review`, {
+        method: 'POST',
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action })
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        alert(data.error || 'Татгалзсан');
+        return;
+      }
+      await loadDashboard();
+    };
+
+    document.getElementById('login-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const name = document.getElementById('admin-name').value.trim();
+      const schoolName = document.getElementById('admin-school').value.trim();
+      const password = document.getElementById('admin-password').value;
+      const response = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, schoolName, password })
+      });
+      const data = await response.json();
+      if (!response.ok) return alert(data.error || 'Нэвтрэх боломжгүй');
+      if (data.user.role !== 'admin') return alert('Админ эрх хэрэгтэй');
+      localStorage.setItem(tokenKey, data.token);
+      await loadDashboard();
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem(tokenKey);
+      loginPanel.classList.remove('hidden');
+      dashboard.classList.add('hidden');
+      logoutBtn.classList.add('hidden');
+    });
+
+    if (localStorage.getItem(tokenKey)) loadDashboard();
+  </script>
+</body>
+</html>
