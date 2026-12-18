@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eco-school-v1';
+const CACHE_NAME = 'eco-school-v2';
 const CORE_FILES = ['./', './eco_school_app.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {
