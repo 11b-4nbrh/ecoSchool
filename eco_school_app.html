@@ -17,14 +17,14 @@
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
             eco: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              200: '#bbf7d0',
-              500: '#22c55e',
-              600: '#16a34a',
-              700: '#15803d',
-              800: '#166534',
-              900: '#14532d',
+              50: '#eff7ff',
+              100: '#d9effb',
+              200: '#b8dff5',
+              500: '#2495c7',
+              600: '#167aaa',
+              700: '#105f91',
+              800: '#164b73',
+              900: '#143956',
             }
           }
         }
@@ -32,8 +32,20 @@
     };
   </script>
   <style>
+    :root {
+      --eco-ink: #14364d;
+      --eco-primary: #1675a5;
+      --eco-primary-strong: #105c82;
+      --eco-mint: #dceff7;
+      --eco-surface: #f7fbfd;
+      --eco-line: #d5e7ef;
+      --eco-amber: #e9a23b;
+    }
     body {
-      background-color: #e2e8f0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(170, 222, 241, 0.78), transparent 24rem),
+        linear-gradient(135deg, #eef7fb 0%, #dfeaf1 100%);
+      color: var(--eco-ink);
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
@@ -45,12 +57,23 @@
       scrollbar-width: none;
     }
     @keyframes popIn {
-      0% { transform: scale(0.96); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+      0% { transform: translateY(10px) scale(0.985); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes cardRise {
+      0% { transform: translateY(14px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
     }
     .animate-pop {
-      animation: popIn 0.22s ease-out forwards;
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+    #tab-home:not(.hidden) > * {
+      animation: cardRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #tab-home:not(.hidden) > *:nth-child(2) { animation-delay: 55ms; }
+    #tab-home:not(.hidden) > *:nth-child(3) { animation-delay: 110ms; }
+    #tab-home:not(.hidden) > *:nth-child(4) { animation-delay: 165ms; }
+    #tab-home:not(.hidden) > *:nth-child(5) { animation-delay: 220ms; }
     @keyframes toastSlide {
       0% { transform: translate(-50%, -100%); opacity: 0; }
       15% { transform: translate(-50%, 0); opacity: 1; }
@@ -60,7 +83,105 @@
     .toast-animate {
       animation: toastSlide 3s ease-in-out forwards;
     }
-    @media (min-width: 768px) {
+    .registration-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(10, 44, 66, 0.48);
+      backdrop-filter: blur(8px);
+    }
+    .registration-backdrop.hidden { display: none; }
+    .registration-card {
+      width: min(100%, 430px);
+      max-height: calc(100% - 24px);
+      overflow-y: auto;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 24px;
+    }
+    #app {
+      background: var(--eco-surface);
+    }
+    #app > header {
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom-color: var(--eco-line);
+    }
+    #app > nav {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: var(--eco-line);
+    }
+    .home-hero {
+      background: linear-gradient(135deg, #087ca4 0%, #2189c3 58%, #3aa9a7 100%) !important;
+      box-shadow: 0 16px 36px rgba(22, 117, 165, 0.18);
+    }
+    .nav-btn {
+      transition: color 180ms ease, background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+    }
+    .nav-btn.active {
+      background: var(--eco-mint) !important;
+      color: var(--eco-primary-strong) !important;
+    }
+    .nav-btn:active {
+      transform: scale(0.94);
+    }
+    .quick-photo-btn {
+      background: linear-gradient(135deg, #167aaa, #2495c7) !important;
+      box-shadow: 0 8px 18px rgba(22, 122, 170, 0.22);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+    }
+    .quick-photo-btn:active { transform: scale(0.92); }
+    button, [role="button"], .cat-btn {
+      transition-duration: 180ms;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    button:active, [role="button"]:active, .cat-btn:active {
+      transform: scale(0.98);
+    }
+    #tab-home [class*="bg-amber"],
+    #tab-home [class*="bg-emerald"],
+    #tab-home [class*="bg-slate-100"],
+    #tab-submit .cat-btn:not(.selected) {
+      background: #edf7fc !important;
+      border-color: #b8dff5 !important;
+    }
+    #tab-home [class*="text-amber"],
+    #tab-home [class*="text-emerald"],
+    #tab-home [class*="text-slate"],
+    #tab-submit .cat-btn:not(.selected) [class*="text-"] {
+      color: #105f91 !important;
+    }
+    #tab-quests [class*="bg-gradient-to-r"] {
+      background: linear-gradient(90deg, #2495c7, #3aa9a7) !important;
+      transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (hover: hover) {
+      #app > nav .nav-btn:not(.active):hover {
+        transform: translateY(-2px);
+      }
+      #tab-home [class*="rounded-2xl"],
+      #tab-feed article,
+      #tab-leaderboard [class*="rounded-2xl"] {
+        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
+      }
+      #tab-home [class*="rounded-2xl"]:hover,
+      #tab-feed article:hover,
+      #tab-leaderboard [class*="rounded-2xl"]:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 28px rgba(21, 95, 145, 0.12);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    @media (min-width: 700px) {
       body {
         padding: 20px;
       }
@@ -80,7 +201,7 @@
         margin-inline: auto;
       }
     }
-    @media (min-width: 1024px) {
+    @media (min-width: 900px) {
       #app {
         display: grid;
         grid-template-columns: 224px minmax(0, 1fr);
@@ -154,10 +275,10 @@
     }
   </style>
 </head>
-<body class="flex justify-center items-start min-h-screen sm:py-6">
+<body class="flex justify-center items-start min-h-screen">
 
   <!-- Mobile App Container -->
-  <div id="app" class="relative w-full max-w-md bg-slate-50 min-h-screen sm:min-h-[820px] sm:max-h-[860px] sm:rounded-[2.5rem] sm:shadow-2xl sm:border-[6px] sm:border-slate-900 flex flex-col overflow-hidden">
+  <div id="app" class="relative w-full bg-slate-50 min-h-screen flex flex-col overflow-hidden">
 
     <!-- Toast Notification -->
     <div id="toast" class="hidden fixed sm:absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
@@ -176,14 +297,23 @@
         </div>
         <div>
           <h1 class="text-base font-extrabold text-slate-900 leading-tight tracking-tight">Eco School</h1>
-          <p class="text-[11px] font-medium text-eco-700">1-р дунд сургууль • 10А анги</p>
+          <p id="header-profile" class="text-[11px] font-medium text-eco-700">1-р дунд сургууль • 10А анги</p>
         </div>
       </div>
 
-      <!-- Streak Pill -->
-      <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200/70 px-3 py-1.5 rounded-full">
-        <span class="text-sm">🔥</span>
-        <span id="header-streak" class="text-xs font-bold text-amber-700">4 өдөр</span>
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('submit')" type="button" title="Зураг/бичлэг оруулах" aria-label="Зураг/бичлэг оруулах" class="quick-photo-btn w-9 h-9 rounded-xl text-white flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+
+        <!-- Streak Pill -->
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200/70 px-3 py-1.5 rounded-full">
+          <span class="text-sm">🔥</span>
+          <span id="header-streak" class="text-xs font-bold text-amber-700">4 өдөр</span>
+        </div>
       </div>
     </header>
 
@@ -199,7 +329,7 @@
 
           <div class="relative flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-xl font-bold shadow-inner">
+              <div id="home-avatar" class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-xl font-bold shadow-inner">
                 Б
               </div>
               <div>
@@ -372,11 +502,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                 </div>
-                <span class="text-xs font-bold text-slate-800">Камер нээх / Зураг сонгох</span>
+                <span class="text-xs font-bold text-slate-800">Камер нээх / Зураг эсвэл бичлэг сонгох</span>
                 <span class="text-[10px] text-slate-400 mt-0.5">Огноо, цаг автоматаар тэмдэглэгдэнэ</span>
               </div>
               <div id="photo-preview-wrap" class="hidden relative">
-                <img id="photo-preview" src="" alt="Preview" class="w-full h-44 object-cover" />
+                <img id="photo-preview" src="" alt="Зурагны урьдчилсан харагдац" class="hidden w-full h-44 object-cover" />
+                <video id="video-preview" controls muted class="hidden w-full h-44 object-cover"></video>
                 <button type="button" id="remove-photo-btn" class="absolute top-2.5 right-2.5 bg-slate-900/75 text-white rounded-full p-1.5 backdrop-blur-sm">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -384,7 +515,7 @@
                 </button>
               </div>
             </label>
-            <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden" />
+            <input type="file" id="photo-input" accept="image/*,video/*" capture="environment" class="hidden" />
           </div>
 
           <!-- Location / Area Dropdown -->
@@ -530,6 +661,47 @@
         <span class="text-[10px] font-bold mt-0.5">Тэргүүлэгч</span>
       </button>
     </nav>
+
+    <!-- First-run registration -->
+    <div id="registration-modal" class="registration-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="registration-title">
+      <form id="registration-form" class="registration-card bg-white p-5 shadow-2xl space-y-4">
+        <div>
+          <p class="text-[11px] font-extrabold text-eco-700 uppercase">Eco School бүртгэл</p>
+          <h2 id="registration-title" class="mt-1 text-xl font-extrabold text-slate-900">Тавтай морил</h2>
+          <p class="mt-1 text-xs text-slate-500">Сургууль, анги, нэр болон зураг/бичлэгээ бүртгэнэ үү.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3">
+          <label class="block">
+            <span class="block text-xs font-bold text-slate-700 mb-1.5">Сургууль</span>
+            <input id="registration-school" required maxlength="60" placeholder="Жишээ: 1-р дунд сургууль" class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-eco-500" />
+          </label>
+          <label class="block">
+            <span class="block text-xs font-bold text-slate-700 mb-1.5">Таны нэр</span>
+            <input id="registration-name" required maxlength="40" placeholder="Жишээ: Бат-Эрдэнэ" class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-eco-500" />
+          </label>
+          <label class="block">
+            <span class="block text-xs font-bold text-slate-700 mb-1.5">Анги</span>
+            <input id="registration-class" required maxlength="20" placeholder="Жишээ: 10А" class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-eco-500" />
+          </label>
+        </div>
+
+        <label for="registration-media" class="block rounded-2xl border-2 border-dashed border-eco-200 bg-eco-50/60 p-4 text-center cursor-pointer">
+          <input id="registration-media" type="file" accept="image/*,video/*" capture="environment" class="hidden" />
+          <div id="registration-media-placeholder">
+            <div class="mx-auto w-11 h-11 rounded-xl bg-eco-600 text-white flex items-center justify-center">📷</div>
+            <p class="mt-2 text-xs font-bold text-slate-800">Зураг эсвэл бичлэг сонгох</p>
+            <p class="mt-1 text-[10px] text-slate-500">Анхны профайлынхаа зураг/бичлэг</p>
+          </div>
+          <img id="registration-media-preview" alt="Бүртгэлийн урьдчилсан харагдац" class="hidden w-full h-40 object-cover rounded-xl mt-3" />
+          <video id="registration-video-preview" controls muted class="hidden w-full h-40 object-cover rounded-xl mt-3"></video>
+        </label>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-eco-600 to-sky-600 text-white text-sm font-extrabold shadow-lg shadow-eco-600/20">
+          Бүртгэл эхлүүлэх
+        </button>
+      </form>
+    </div>
   </div>
 
   <script>
@@ -541,6 +713,8 @@
         name: 'Бат-Эрдэнэ',
         className: '10А',
         xp: 285,
+        registered: false,
+        schoolName: '1-р дунд сургууль',
         streak: 4,
         totalSubmissions: 2,
         plasticSubmissions: 1,
@@ -627,11 +801,16 @@
     };
 
     let state = loadState();
+    if (typeof state.currentUser.registered !== 'boolean') state.currentUser.registered = false;
+    if (!state.currentUser.schoolName) state.currentUser.schoolName = '1-р дунд сургууль';
     let selectedCategory = 'Хуванцар';
     let selectedXP = 25;
     let uploadedPhotoDataUrl = null;
     let leaderboardMode = 'students';
     let activeFeedFilter = 'Бүгд';
+    let uploadedMediaType = 'image';
+    let registrationMediaType = 'image';
+    let registrationMediaUrl = null;
 
     function loadState() {
       try {
@@ -689,7 +868,13 @@
 
     function switchTab(tabId) {
       ['home', 'quests', 'submit', 'feed', 'leaderboard'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabId);
+        const tab = document.getElementById(`tab-${t}`);
+        tab.classList.toggle('hidden', t !== tabId);
+        if (t === tabId) {
+          tab.classList.remove('animate-pop');
+          void tab.offsetWidth;
+          tab.classList.add('animate-pop');
+        }
       });
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -742,6 +927,8 @@
       const xpToNext = 100 - xpInLevel;
 
       document.getElementById('home-user-name').textContent = state.currentUser.name;
+      document.getElementById('header-profile').textContent = `${state.currentUser.schoolName || '1-р дунд сургууль'} • ${state.currentUser.className} анги`;
+      document.getElementById('home-avatar').textContent = Array.from(state.currentUser.name)[0] || 'Б';
       document.getElementById('home-level').textContent = level;
       document.getElementById('home-xp').textContent = xp;
       document.getElementById('home-xp-next').textContent = `Дараагийн түвшинд ${xpToNext} XP`;
@@ -890,7 +1077,10 @@
           </div>
 
           <div class="relative bg-slate-100">
-            <img src="${item.photo}" alt="${item.location}" class="w-full h-52 object-cover" onerror="this.src='https://placehold.co/600x360/dcfce7/166534?text=Eco+School'" />
+            ${item.mediaType === 'video'
+              ? `<video src="${item.photo}" controls muted class="w-full h-52 object-cover bg-slate-900"></video>`
+              : `<img src="${item.photo}" alt="${item.location}" class="w-full h-52 object-cover" onerror="this.src='https://placehold.co/600x360/dcfce7/166534?text=Eco+School'" />`
+            }
             <span class="absolute bottom-2.5 left-2.5 text-[10px] font-bold px-2.5 py-1 rounded-full border backdrop-blur-sm bg-white/90 ${getCategoryBadgeClasses(item.category)}">
               ${getCategoryEmoji(item.category)} ${item.category}
             </span>
@@ -1036,26 +1226,45 @@
     const photoPlaceholder = document.getElementById('photo-placeholder');
     const photoPreviewWrap = document.getElementById('photo-preview-wrap');
     const photoPreview = document.getElementById('photo-preview');
+    const videoPreview = document.getElementById('video-preview');
 
     photoInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        uploadedPhotoDataUrl = ev.target.result;
-        photoPreview.src = uploadedPhotoDataUrl;
-        photoPlaceholder.classList.add('hidden');
-        photoPreviewWrap.classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
+      uploadedMediaType = file.type.startsWith('video/') ? 'video' : 'image';
+      if (uploadedMediaType === 'video') {
+        uploadedPhotoDataUrl = URL.createObjectURL(file);
+        photoPreview.classList.add('hidden');
+        photoPreview.src = '';
+        videoPreview.src = uploadedPhotoDataUrl;
+        videoPreview.classList.remove('hidden');
+      } else {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          uploadedPhotoDataUrl = ev.target.result;
+          photoPreview.src = uploadedPhotoDataUrl;
+          photoPreview.classList.remove('hidden');
+          videoPreview.pause();
+          videoPreview.src = '';
+          videoPreview.classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+      photoPlaceholder.classList.add('hidden');
+      photoPreviewWrap.classList.remove('hidden');
     });
 
     document.getElementById('remove-photo-btn').addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       uploadedPhotoDataUrl = null;
+      uploadedMediaType = 'image';
       photoInput.value = '';
       photoPreview.src = '';
+      videoPreview.pause();
+      videoPreview.src = '';
+      photoPreview.classList.add('hidden');
+      videoPreview.classList.add('hidden');
       photoPreviewWrap.classList.add('hidden');
       photoPlaceholder.classList.remove('hidden');
     });
@@ -1079,7 +1288,8 @@
         likes: 0,
         liked: false,
         verified: false,
-        photo: uploadedPhotoDataUrl || fallbackPhoto
+        photo: uploadedPhotoDataUrl || fallbackPhoto,
+        mediaType: uploadedMediaType
       };
 
       state.feed.unshift(newEntry);
@@ -1109,6 +1319,7 @@
       // Reset form
       document.getElementById('note-input').value = '';
       uploadedPhotoDataUrl = null;
+      uploadedMediaType = 'image';
       photoInput.value = '';
       photoPreviewWrap.classList.add('hidden');
       photoPlaceholder.classList.remove('hidden');
@@ -1118,8 +1329,81 @@
       switchTab('feed');
     });
 
+    const registrationModal = document.getElementById('registration-modal');
+    const registrationName = document.getElementById('registration-name');
+    const registrationClass = document.getElementById('registration-class');
+    const registrationSchool = document.getElementById('registration-school');
+    const registrationMedia = document.getElementById('registration-media');
+    const registrationMediaPlaceholder = document.getElementById('registration-media-placeholder');
+    const registrationMediaPreview = document.getElementById('registration-media-preview');
+    const registrationVideoPreview = document.getElementById('registration-video-preview');
+
+    registrationMedia.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      registrationMediaType = file.type.startsWith('video/') ? 'video' : 'image';
+      if (registrationMediaUrl) URL.revokeObjectURL(registrationMediaUrl);
+      if (registrationMediaType === 'video') {
+        registrationMediaUrl = URL.createObjectURL(file);
+        registrationMediaPreview.classList.add('hidden');
+        registrationMediaPreview.src = '';
+        registrationVideoPreview.src = registrationMediaUrl;
+        registrationVideoPreview.classList.remove('hidden');
+      } else {
+        registrationMediaUrl = URL.createObjectURL(file);
+        registrationMediaPreview.src = registrationMediaUrl;
+        registrationMediaPreview.classList.remove('hidden');
+        registrationVideoPreview.pause();
+        registrationVideoPreview.src = '';
+        registrationVideoPreview.classList.add('hidden');
+      }
+      registrationMediaPlaceholder.classList.add('hidden');
+    });
+
+    document.getElementById('registration-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = registrationName.value.trim();
+      const className = registrationClass.value.trim();
+      const schoolName = registrationSchool.value.trim();
+      if (!name || !className || !schoolName) return;
+
+      state.currentUser.name = name;
+      state.currentUser.schoolName = schoolName;
+      state.currentUser.className = className;
+      state.currentUser.registered = true;
+      state.currentUser.registrationMedia = {
+        type: registrationMediaType,
+        name: registrationMedia.files[0]?.name || '',
+      };
+
+      const current = state.students.find(s => s.id === state.currentUser.id);
+      if (current) {
+        current.name = name;
+        current.className = className;
+        current.avatar = Array.from(name)[0] || 'Б';
+      } else {
+        state.students.unshift({
+          id: state.currentUser.id,
+          name,
+          className,
+          xp: state.currentUser.xp,
+          avatar: Array.from(name)[0] || 'Б',
+          badges: 1,
+        });
+      }
+
+      saveState();
+      registrationModal.classList.add('hidden');
+      renderHome();
+      renderLeaderboard();
+      showToast('Бүртгэл амжилттай дууслаа', '👋');
+    });
+
     // Initialize
     renderHome();
+    if (!state.currentUser.registered) {
+      registrationModal.classList.remove('hidden');
+    }
   </script>
 </body>
 </html>
