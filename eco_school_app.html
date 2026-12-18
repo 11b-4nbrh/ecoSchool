@@ -746,6 +746,7 @@
         { id: 'b4', name: 'Ногоон баатар', desc: '5+ удаа баталгаажуулсан', icon: '🦸', unlocked: false },
         { id: 'b7', name: 'Эко од', desc: '500 XP цуглуулсан', icon: '🌟', unlocked: false },
         { id: 'b8', name: 'Идэвхтэй иргэн', desc: '10 удаа зураг баталсан', icon: '🛡️', unlocked: false },
+        { id: 'b9', name: 'Тэргүүлэгч', desc: 'Top 5-д багтаж байр эзэлсэн', icon: '🏆', unlocked: false },
       ],
       feed: [
         {
@@ -912,6 +913,10 @@
       if (badge.id === 'b4') return { current: u.verificationsDone, target: 5 };
       if (badge.id === 'b7') return { current: u.xp, target: 500 };
       if (badge.id === 'b8') return { current: u.verificationsDone, target: 10 };
+      if (badge.id === 'b9') {
+        const rank = getSortedStudents().findIndex(s => s.id === u.id) + 1;
+        return { current: rank > 0 && rank <= 5 ? 5 : 0, target: 5 };
+      }
       return { current: 0, target: 1 };
     }
 
@@ -926,6 +931,8 @@
         if (b.id === 'b4' && u.verificationsDone >= 5) b.unlocked = true;
         if (b.id === 'b7' && u.xp >= 500) b.unlocked = true;
         if (b.id === 'b8' && u.verificationsDone >= 10) b.unlocked = true;
+        const currentRank = getSortedStudents().findIndex(s => s.id === u.id) + 1;
+        if (b.id === 'b9' && currentRank > 0 && currentRank <= 5) b.unlocked = true;
         if (b.unlocked) unlockedCount++;
         if (!wasUnlocked && b.unlocked) {
           showToast(`Шинэ тэмдэг нээгдлээ: ${b.name} ${b.icon}`, '🏅');
