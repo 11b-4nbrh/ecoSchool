@@ -762,8 +762,8 @@
         { id: 'b1', name: 'Шинэчлэгч', desc: 'Анхны хог цэвэрлэсэн', icon: '🌱', unlocked: true },
         { id: 'b2', name: 'Цэвэрлэгч', desc: '2+ удаа зураг оруулсан', icon: '🧼', unlocked: true },
         { id: 'b3', name: 'Эко ахлагч', desc: '300+ XP цуглуулсан', icon: '⭐', unlocked: false },
-        { id: 'b4', name: 'Ногоон баатар', desc: '5+ удаа баталгаажуулсан', icon: '🦸', unlocked: false },
-        { id: 'b7', name: 'Эко од', desc: '500 XP цуглуулсан', icon: '🌟', unlocked: false },
+        { id: 'b4', name: 'Ногоон баатар', desc: '5 удаагийн хогийн оруулга баталгаажуулсан', icon: '🦸', unlocked: false },
+        { id: 'b7', name: 'Эко од', desc: 'Нийт 500 EXP цуглуулсан', icon: '🌟', unlocked: false },
         { id: 'b8', name: 'Идэвхтэй иргэн', desc: '10 удаа зураг баталсан', icon: '🛡️', unlocked: false },
         { id: 'b9', name: 'Тэргүүлэгч', desc: 'Сургуулийнхаа Top 5-д багтаж байр эзэлсэн', icon: '🏆', unlocked: false },
       ],
@@ -858,7 +858,12 @@
           const storedBadges = Array.isArray(stored.badges) ? stored.badges : [];
           stored.badges = DEFAULT_STATE.badges.map(defaultBadge => {
             const storedBadge = storedBadges.find(badge => badge.id === defaultBadge.id);
-            return { ...defaultBadge, ...(storedBadge || {}) };
+            return {
+              ...defaultBadge,
+              unlocked: typeof storedBadge?.unlocked === 'boolean'
+                ? storedBadge.unlocked
+                : defaultBadge.unlocked
+            };
           });
           return stored;
         }
