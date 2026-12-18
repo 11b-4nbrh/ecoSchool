@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Eco School — Сургуулийн Эко Апп</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            eco: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+    @keyframes toastSlide {
+      0% { transform: translate(-50%, -100%); opacity: 0; }
+      15% { transform: translate(-50%, 0); opacity: 1; }
+      85% { transform: translate(-50%, 0); opacity: 1; }
+      100% { transform: translate(-50%, -100%); opacity: 0; }
+    }
+    .toast-animate {
+      animation: toastSlide 3s ease-in-out forwards;
+    }
+    @media (min-width: 768px) {
+      body {
+        padding: 20px;
+      }
+      #app {
+        max-width: 1280px;
+        min-height: calc(100vh - 40px);
+        max-height: none;
+        border: 1px solid #cbd5e1;
+        border-radius: 24px;
+        box-shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
+      }
+      #main-content {
+        padding: 28px clamp(24px, 4vw, 56px) 36px;
+      }
+      #main-content > section {
+        max-width: 1100px;
+        margin-inline: auto;
+      }
+    }
+    @media (min-width: 1024px) {
+      #app {
+        display: grid;
+        grid-template-columns: 224px minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        height: calc(100vh - 40px);
+        min-height: 680px;
+      }
+      #app > header {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        padding-inline: 28px;
+      }
+      #main-content {
+        grid-column: 2;
+        grid-row: 2;
+        min-width: 0;
+        padding: 32px clamp(28px, 5vw, 72px);
+      }
+      #app > nav {
+        position: relative;
+        grid-column: 1;
+        grid-row: 2;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 24px 14px;
+        border-top: 0;
+        border-right: 1px solid #e2e8f0;
+      }
+      #app > nav button {
+        flex: none;
+        min-height: 48px;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 10px 12px;
+      }
+      #app > nav button span {
+        margin-top: 0;
+        font-size: 13px;
+      }
+      #app > nav button:nth-child(3) > div {
+        width: 20px;
+        height: 20px;
+        margin-top: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: #16a34a;
+        box-shadow: none;
+      }
+      #tab-home:not(.hidden) {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        align-content: start;
+        gap: 20px;
+      }
+      #tab-home:not(.hidden) > * {
+        margin: 0;
+        min-width: 0;
+      }
+      .home-hero { grid-column: span 8; }
+      .home-stats {
+        grid-column: span 4;
+        grid-template-columns: 1fr;
+      }
+      .home-action { grid-column: span 4; }
+      .home-impact { grid-column: span 8; }
+      .home-activity { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body class="flex justify-center items-start min-h-screen sm:py-6">
+
+  <!-- Mobile App Container -->
+  <div id="app" class="relative w-full max-w-md bg-slate-50 min-h-screen sm:min-h-[820px] sm:max-h-[860px] sm:rounded-[2.5rem] sm:shadow-2xl sm:border-[6px] sm:border-slate-900 flex flex-col overflow-hidden">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed sm:absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">Амжилттай!</span>
+    </div>
+
+    <!-- Top Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-100 px-4 pt-4 pb-3 flex items-center justify-between sticky top-0 z-20">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-eco-500 to-emerald-700 flex items-center justify-center text-white shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.97 0-9-4.03-9-9 0-4.97 4.03-9 9-9 2.76 0 5.5.5 8 1.5C19 9 17.5 21 12 21z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c0-5 2-9 6-12" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold text-slate-900 leading-tight tracking-tight">Eco School</h1>
+          <p class="text-[11px] font-medium text-eco-700">1-р дунд сургууль • 10А анги</p>
+        </div>
+      </div>
+
+      <!-- Streak Pill -->
+      <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200/70 px-3 py-1.5 rounded-full">
+        <span class="text-sm">🔥</span>
+        <span id="header-streak" class="text-xs font-bold text-amber-700">4 өдөр</span>
+      </div>
+    </header>
+
+    <!-- Scrollable Main Content -->
+    <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar pb-24 px-4 pt-4">
+
+      <!-- ==================== TAB 1: HOME (НҮҮР) ==================== -->
+      <section id="tab-home" class="space-y-4 animate-pop">
+        <!-- Hero User Card -->
+        <div class="home-hero relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-eco-600 to-teal-700 p-5 text-white shadow-lg shadow-eco-600/20">
+          <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10"></div>
+          <div class="absolute -left-6 -bottom-10 w-28 h-28 rounded-full bg-white/10"></div>
+
+          <div class="relative flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-xl font-bold shadow-inner">
+                Б
+              </div>
+              <div>
+                <p class="text-xs text-eco-100 font-medium">Сайн уу, эко баатар!</p>
+                <h2 id="home-user-name" class="text-lg font-extrabold tracking-tight">Бат-Эрдэнэ</h2>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="inline-block px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-bold backdrop-blur-sm">
+                Түвшин <span id="home-level">3</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- XP Progress -->
+          <div class="relative mt-5">
+            <div class="flex justify-between items-end mb-1.5">
+              <div>
+                <span id="home-xp" class="text-3xl font-extrabold tracking-tight">285</span>
+                <span class="text-xs font-semibold text-eco-100 ml-1">XP</span>
+              </div>
+              <p id="home-xp-next" class="text-[11px] font-medium text-eco-50">Дараагийн түвшинд 15 XP</p>
+            </div>
+            <div class="w-full h-2.5 bg-black/20 rounded-full overflow-hidden">
+              <div id="home-xp-bar" class="h-full bg-white rounded-full transition-all duration-500" style="width: 85%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats Grid -->
+        <div class="home-stats grid grid-cols-3 gap-2.5">
+          <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+            <div class="text-lg mb-0.5">🔥</div>
+            <div id="stat-streak" class="text-base font-extrabold text-slate-900">4 өдөр</div>
+            <div class="text-[10px] font-medium text-slate-500">Дараалсан</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+            <div class="text-lg mb-0.5">🏆</div>
+            <div id="stat-rank" class="text-base font-extrabold text-slate-900">#2</div>
+            <div class="text-[10px] font-medium text-slate-500">Сургуульд</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
+            <div class="text-lg mb-0.5">🏅</div>
+            <div id="stat-badges" class="text-base font-extrabold text-eco-700">2/4</div>
+            <div class="text-[10px] font-medium text-slate-500">Тэмдэг</div>
+          </div>
+        </div>
+
+        <!-- Quick Action Banner -->
+        <button onclick="switchTab('submit')" class="home-action w-full bg-eco-50 hover:bg-eco-100 active:scale-[0.99] transition border border-eco-200 rounded-2xl p-4 flex items-center justify-between text-left group">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-eco-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Хог цэвэрлэж, XP цуглуул!</h3>
+              <p class="text-xs text-eco-700 font-medium">Зураг оруулаад +30 XP хүртэл ав</p>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-eco-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <!-- Impact Dashboard -->
+        <div class="home-impact bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Сургуулийн нийт нөлөөлөл</h3>
+              <p class="text-[11px] text-slate-500">Нийт цуглуулсан: <strong id="impact-total" class="text-eco-700">124</strong> ш хог</p>
+            </div>
+            <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-eco-50 text-eco-700 border border-eco-100">Энэ сар</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-xl">🧴</span>
+              <div>
+                <div class="text-sm font-extrabold text-blue-800" id="impact-plastic">42</div>
+                <div class="text-[10px] font-medium text-blue-600">Хуванцар</div>
+              </div>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-xl">📄</span>
+              <div>
+                <div class="text-sm font-extrabold text-amber-800" id="impact-paper">28</div>
+                <div class="text-[10px] font-medium text-amber-600">Цаас</div>
+              </div>
+            </div>
+            <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-xl">🍾</span>
+              <div>
+                <div class="text-sm font-extrabold text-emerald-800" id="impact-glass">19</div>
+                <div class="text-[10px] font-medium text-emerald-600">Шил / Лааз</div>
+              </div>
+            </div>
+            <div class="bg-slate-100/80 border border-slate-200 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-xl">🗑️</span>
+              <div>
+                <div class="text-sm font-extrabold text-slate-800" id="impact-general">35</div>
+                <div class="text-[10px] font-medium text-slate-600">Энгийн хог</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Preview -->
+        <div class="home-activity">
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h3 class="text-sm font-bold text-slate-900">Сүүлийн үйл явдлууд</h3>
+            <button onclick="switchTab('feed')" class="text-xs font-semibold text-eco-600 hover:text-eco-700">Бүгдийг харах</button>
+          </div>
+          <div id="home-recent-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SUBMIT (ОРУУЛАХ) ==================== -->
+      <section id="tab-submit" class="hidden space-y-4 animate-pop">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Хог цэвэрлэх / Зураг оруулах</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Зургаа оруулаад ангиа тэргүүлж, даалгавраа биелүүлээрэй.</p>
+        </div>
+
+        <form id="submit-form" class="space-y-4">
+          <!-- Waste Category Selector (4 categories) -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">1. Хогийн төрөл сонгох</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-category="Хуванцар" data-xp="25" class="cat-btn selected flex items-center gap-2.5 p-3 rounded-2xl border-2 border-eco-600 bg-eco-50 transition text-left">
+                <span class="text-2xl">🧴</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-900">Хуванцар</div>
+                  <div class="text-[11px] font-extrabold text-eco-700">+25 XP</div>
+                </div>
+              </button>
+              <button type="button" data-category="Цаас" data-xp="20" class="cat-btn flex items-center gap-2.5 p-3 rounded-2xl border-2 border-slate-200 bg-white transition text-left">
+                <span class="text-2xl">📄</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-900">Цаас</div>
+                  <div class="text-[11px] font-extrabold text-amber-600">+20 XP</div>
+                </div>
+              </button>
+              <button type="button" data-category="Шил/Лааз" data-xp="30" class="cat-btn flex items-center gap-2.5 p-3 rounded-2xl border-2 border-slate-200 bg-white transition text-left">
+                <span class="text-2xl">🍾</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-900">Шил / Лааз</div>
+                  <div class="text-[11px] font-extrabold text-emerald-600">+30 XP</div>
+                </div>
+              </button>
+              <button type="button" data-category="Энгийн хог" data-xp="10" class="cat-btn flex items-center gap-2.5 p-3 rounded-2xl border-2 border-slate-200 bg-white transition text-left">
+                <span class="text-2xl">🗑️</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-900">Энгийн хог</div>
+                  <div class="text-[11px] font-extrabold text-slate-600">+10 XP</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Photo Upload / Preview -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">2. Зураг авах эсвэл оруулах</label>
+            <label for="photo-input" id="photo-dropzone" class="block w-full rounded-2xl border-2 border-dashed border-slate-300 bg-white hover:border-eco-500 transition cursor-pointer overflow-hidden">
+              <div id="photo-placeholder" class="py-7 px-4 flex flex-col items-center justify-center text-center">
+                <div class="w-12 h-12 rounded-2xl bg-eco-50 text-eco-600 flex items-center justify-center mb-2">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <span class="text-xs font-bold text-slate-800">Камер нээх / Зураг сонгох</span>
+                <span class="text-[10px] text-slate-400 mt-0.5">Огноо, цаг автоматаар тэмдэглэгдэнэ</span>
+              </div>
+              <div id="photo-preview-wrap" class="hidden relative">
+                <img id="photo-preview" src="" alt="Preview" class="w-full h-44 object-cover" />
+                <button type="button" id="remove-photo-btn" class="absolute top-2.5 right-2.5 bg-slate-900/75 text-white rounded-full p-1.5 backdrop-blur-sm">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </label>
+            <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden" />
+          </div>
+
+          <!-- Location / Area Dropdown -->
+          <div>
+            <label for="location-select" class="block text-xs font-bold text-slate-700 mb-2">3. Сургуулийн байршил сонгох</label>
+            <select
+              id="location-select"
+              class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:border-eco-500"
+              required
+            >
+              <option value="Сургуулийн хашаа">Сургуулийн хашаа</option>
+              <option value="Спорт заалны орчим">Спорт заалны орчим</option>
+              <option value="Захиргааны байр">Захиргааны байр</option>
+              <option value="Номын сан">Номын сан</option>
+              <option value="Цайны газар">Цайны газар</option>
+            </select>
+          </div>
+
+          <!-- Optional Note -->
+          <div>
+            <label for="note-input" class="block text-xs font-bold text-slate-700 mb-1.5">4. Нэмэлт тайлбар (Заавал биш)</label>
+            <input
+              type="text"
+              id="note-input"
+              placeholder="Жишээ: 3 ш хуванцар сав ангилж хийлээ"
+              class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-eco-500 focus:border-eco-500"
+            />
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-eco-600 to-emerald-600 hover:from-eco-700 hover:to-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-eco-600/25 transition flex items-center justify-center gap-2"
+          >
+            <span>Илгээх ба</span>
+            <span id="submit-xp-label" class="bg-white/20 px-2 py-0.5 rounded-lg text-xs">+25 XP</span>
+            <span>авах</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- ==================== TAB 3: QUESTS & BADGES (ДААЛГАВАР) ==================== -->
+      <section id="tab-quests" class="hidden space-y-5 animate-pop">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Даалгавар ба Тэмдэг</h2>
+          <p class="text-xs text-slate-500">Өдөр тутмын даалгавраа биелүүлж, нэмэлт XP болон тэмдэг цуглуул.</p>
+        </div>
+
+        <!-- Quests List -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">Өдөр тутмын & 7 хоногийн даалгавар</h3>
+          <div id="quests-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Badges Grid -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">Эко Тэмдэгүүд</h3>
+          <div id="badges-grid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: FEED (БАТАЛГААЖУУЛАЛТ) ==================== -->
+      <section id="tab-feed" class="hidden space-y-3.5 animate-pop">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Баталгаажуулалт & Feed</h2>
+            <p class="text-xs text-slate-500">Зөв гэж баталгаажуулах бүрд <strong class="text-eco-700">+2 XP</strong> авна</p>
+          </div>
+          <span id="feed-count-badge" class="px-2.5 py-1 rounded-full bg-eco-100 text-eco-800 text-[11px] font-bold">4 бичлэг</span>
+        </div>
+
+        <!-- Category Filters -->
+        <div id="feed-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setFeedFilter('Бүгд')" data-filter="Бүгд" class="filter-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-eco-600 text-white shadow-sm">Бүгд</button>
+          <button onclick="setFeedFilter('Хуванцар')" data-filter="Хуванцар" class="filter-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200">🧴 Хуванцар</button>
+          <button onclick="setFeedFilter('Цаас')" data-filter="Цаас" class="filter-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200">📄 Цаас</button>
+          <button onclick="setFeedFilter('Шил/Лааз')" data-filter="Шил/Лааз" class="filter-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200">🍾 Шил/Лааз</button>
+          <button onclick="setFeedFilter('Энгийн хог')" data-filter="Энгийн хог" class="filter-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200">🗑️ Энгийн хог</button>
+        </div>
+
+        <div id="feed-list" class="space-y-3.5"></div>
+      </section>
+
+      <!-- ==================== TAB 5: LEADERBOARD (ТЭРГҮҮЛЭГЧИД) ==================== -->
+      <section id="tab-leaderboard" class="hidden space-y-4 animate-pop">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Тэргүүлэгчид</h2>
+          <p class="text-xs text-slate-500">Хамгийн идэвхтэй сурагчид болон ангиудын өрсөлдөөн</p>
+        </div>
+
+        <!-- Toggle Tabs -->
+        <div class="bg-slate-200/70 p-1 rounded-2xl grid grid-cols-2 gap-1">
+          <button id="lb-tab-students" onclick="switchLeaderboardMode('students')" class="py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+            Сурагчид
+          </button>
+          <button id="lb-tab-classes" onclick="switchLeaderboardMode('classes')" class="py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+            Анги хооронд
+          </button>
+        </div>
+
+        <!-- Leaderboard List -->
+        <div id="leaderboard-list" class="space-y-2.5"></div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (5 tabs) -->
+    <nav class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-1 pt-2 pb-2.5 flex items-center justify-around z-30">
+      <button onclick="switchTab('home')" data-nav="home" class="nav-btn active flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-eco-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span class="text-[10px] font-bold mt-0.5">Нүүр</span>
+      </button>
+
+      <button onclick="switchTab('quests')" data-nav="quests" class="nav-btn flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span class="text-[10px] font-bold mt-0.5">Даалгавар</span>
+      </button>
+
+      <button onclick="switchTab('submit')" data-nav="submit" class="nav-btn flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <div class="w-10 h-10 -mt-5 rounded-2xl bg-gradient-to-br from-eco-500 to-emerald-600 text-white flex items-center justify-center shadow-lg shadow-eco-600/30 border-2 border-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </div>
+        <span class="text-[10px] font-bold mt-0.5">Оруулах</span>
+      </button>
+
+      <button onclick="switchTab('feed')" data-nav="feed" class="nav-btn flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+        </svg>
+        <span class="text-[10px] font-bold mt-0.5">Feed</span>
+      </button>
+
+      <button onclick="switchTab('leaderboard')" data-nav="leaderboard" class="nav-btn flex flex-col items-center justify-center flex-1 py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+        </svg>
+        <span class="text-[10px] font-bold mt-0.5">Тэргүүлэгч</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'eco_school_app_state_v2';
+
+    const DEFAULT_STATE = {
+      currentUser: {
+        id: 'u1',
+        name: 'Бат-Эрдэнэ',
+        className: '10А',
+        xp: 285,
+        streak: 4,
+        totalSubmissions: 2,
+        plasticSubmissions: 1,
+        verificationsDone: 1,
+      },
+      students: [
+        { id: 'u2', name: 'Саруул', className: '10А', xp: 340, avatar: 'С', badges: 3 },
+        { id: 'u1', name: 'Бат-Эрдэнэ', className: '10А', xp: 285, avatar: 'Б', badges: 2 },
+        { id: 'u3', name: 'Тэмүүлэн', className: '11Б', xp: 260, avatar: 'Т', badges: 2 },
+        { id: 'u4', name: 'Анужин', className: '11А', xp: 245, avatar: 'А', badges: 2 },
+        { id: 'u5', name: 'Мөнх-Оргил', className: '10Б', xp: 210, avatar: 'М', badges: 1 },
+        { id: 'u6', name: 'Номин-Эрдэнэ', className: '12А', xp: 295, avatar: 'Н', badges: 3 },
+      ],
+      impact: { plastic: 42, paper: 28, glass: 19, general: 35 },
+      quests: [
+        { id: 'q1', title: 'Өнөөдөр 3 хог цэвэрлэх', xp: 50, progress: 2, target: 3, claimed: false, icon: '🧹', type: 'daily' },
+        { id: 'q2', title: 'Хуванцар дахин боловсруулах', xp: 30, progress: 1, target: 1, claimed: false, icon: '🧴', type: 'daily' },
+        { id: 'q3', title: 'Feed дээр 2 зураг батлах', xp: 15, progress: 1, target: 2, claimed: false, icon: '✅', type: 'weekly' },
+      ],
+      badges: [
+        { id: 'b1', name: 'Шинэчлэгч', desc: 'Анхны хог цэвэрлэсэн', icon: '🌱', unlocked: true },
+        { id: 'b2', name: 'Цэвэрлэгч', desc: '2+ удаа зураг оруулсан', icon: '🧼', unlocked: true },
+        { id: 'b3', name: 'Эко ахлагч', desc: '300+ XP цуглуулсан', icon: '⭐', unlocked: false },
+        { id: 'b4', name: 'Ногоон баатар', desc: '5+ удаа баталгаажуулсан', icon: '🦸', unlocked: false },
+      ],
+      feed: [
+        {
+          id: 'f1',
+          userName: 'Саруул',
+          className: '10А',
+          category: 'Хуванцар',
+          xp: 25,
+          location: 'Спорт заалны орчим',
+          note: 'Сагсны талбайн дэргэдээс 4 сав түүж ангиллаа.',
+          timestamp: 'Өнөөдөр, 10:15',
+          likes: 7,
+          liked: false,
+          verified: true,
+          photo: 'https://placehold.co/600x360/dcfce7/166534?text=Хуванцар+сав+цуглуулсан'
+        },
+        {
+          id: 'f2',
+          userName: 'Тэмүүлэн',
+          className: '11Б',
+          category: 'Шил/Лааз',
+          xp: 30,
+          location: 'Сургуулийн хашаа',
+          note: 'Гадна хашааны булангаас лаазнууд цуглуулсан.',
+          timestamp: 'Өнөөдөр, 09:40',
+          likes: 5,
+          liked: true,
+          verified: true,
+          photo: 'https://placehold.co/600x360/d1fae5/065f46?text=Шил+лааз+ангилсан'
+        },
+        {
+          id: 'f3',
+          userName: 'Номин-Эрдэнэ',
+          className: '12А',
+          category: 'Цаас',
+          xp: 20,
+          location: 'Номын сан',
+          note: 'Номын сангийн урд хаягдал цаас цэгцэллээ.',
+          timestamp: 'Өчигдөр, 15:20',
+          likes: 4,
+          liked: false,
+          verified: false,
+          photo: 'https://placehold.co/600x360/fef3c7/92400e?text=Хаягдал+цаас+ангилсан'
+        },
+        {
+          id: 'f4',
+          userName: 'Анужин',
+          className: '11А',
+          category: 'Энгийн хог',
+          xp: 10,
+          location: 'Цайны газар',
+          note: 'Цайны газрын гадаах талбайг цэвэрлэлээ.',
+          timestamp: 'Өчигдөр, 13:10',
+          likes: 3,
+          liked: false,
+          verified: false,
+          photo: 'https://placehold.co/600x360/e2e8f0/334155?text=Талбай+цэвэрлэсэн'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let selectedCategory = 'Хуванцар';
+    let selectedXP = 25;
+    let uploadedPhotoDataUrl = null;
+    let leaderboardMode = 'students';
+    let activeFeedFilter = 'Бүгд';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('localStorage load failed', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save failed', e);
+      }
+    }
+
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden', 'toast-animate');
+      void toast.offsetWidth;
+      toast.classList.add('toast-animate');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function formatNowTimestamp() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return `Өнөөдөр, ${hh}:${mm}`;
+    }
+
+    function checkAndUnlockBadges() {
+      let unlockedCount = 0;
+      const u = state.currentUser;
+      state.badges.forEach(b => {
+        const wasUnlocked = b.unlocked;
+        if (b.id === 'b1' && u.totalSubmissions >= 1) b.unlocked = true;
+        if (b.id === 'b2' && u.totalSubmissions >= 2) b.unlocked = true;
+        if (b.id === 'b3' && u.xp >= 300) b.unlocked = true;
+        if (b.id === 'b4' && u.verificationsDone >= 5) b.unlocked = true;
+        if (b.unlocked) unlockedCount++;
+        if (!wasUnlocked && b.unlocked) {
+          showToast(`Шинэ тэмдэг нээгдлээ: ${b.name} ${b.icon}`, '🏅');
+        }
+      });
+      const me = state.students.find(s => s.id === u.id);
+      if (me) me.badges = unlockedCount;
+      return unlockedCount;
+    }
+
+    function switchTab(tabId) {
+      ['home', 'quests', 'submit', 'feed', 'leaderboard'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabId);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === 'submit') return;
+        const isTarget = btn.dataset.nav === tabId;
+        btn.classList.toggle('text-eco-600', isTarget);
+        btn.classList.toggle('text-slate-400', !isTarget);
+      });
+
+      document.getElementById('main-content').scrollTop = 0;
+
+      if (tabId === 'home') renderHome();
+      if (tabId === 'quests') renderQuests();
+      if (tabId === 'feed') renderFeed();
+      if (tabId === 'leaderboard') renderLeaderboard();
+    }
+
+    function getSortedStudents() {
+      return [...state.students].sort((a, b) => b.xp - a.xp);
+    }
+
+    function getClassRankings() {
+      const map = {};
+      state.students.forEach(s => {
+        if (!map[s.className]) map[s.className] = { className: s.className, xp: 0, members: 0 };
+        map[s.className].xp += s.xp;
+        map[s.className].members += 1;
+      });
+      return Object.values(map).sort((a, b) => b.xp - a.xp);
+    }
+
+    function getCategoryBadgeClasses(category) {
+      if (category === 'Хуванцар') return 'bg-blue-50 text-blue-700 border-blue-200';
+      if (category === 'Цаас') return 'bg-amber-50 text-amber-700 border-amber-200';
+      if (category === 'Шил/Лааз') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function getCategoryEmoji(category) {
+      if (category === 'Хуванцар') return '🧴';
+      if (category === 'Цаас') return '📄';
+      if (category === 'Шил/Лааз') return '🍾';
+      return '🗑️';
+    }
+
+    function renderHome() {
+      const xp = state.currentUser.xp;
+      const level = Math.floor(xp / 100) + 1;
+      const xpInLevel = xp % 100;
+      const xpToNext = 100 - xpInLevel;
+
+      document.getElementById('home-user-name').textContent = state.currentUser.name;
+      document.getElementById('home-level').textContent = level;
+      document.getElementById('home-xp').textContent = xp;
+      document.getElementById('home-xp-next').textContent = `Дараагийн түвшинд ${xpToNext} XP`;
+      document.getElementById('home-xp-bar').style.width = `${xpInLevel}%`;
+      document.getElementById('header-streak').textContent = `${state.currentUser.streak} өдөр`;
+      document.getElementById('stat-streak').textContent = `${state.currentUser.streak} өдөр`;
+
+      const sortedStudents = getSortedStudents();
+      const myRank = sortedStudents.findIndex(s => s.id === state.currentUser.id) + 1;
+      document.getElementById('stat-rank').textContent = `#${myRank}`;
+
+      const unlocked = state.badges.filter(b => b.unlocked).length;
+      document.getElementById('stat-badges').textContent = `${unlocked}/${state.badges.length}`;
+
+      const imp = state.impact;
+      const total = imp.plastic + imp.paper + imp.glass + imp.general;
+      document.getElementById('impact-total').textContent = total;
+      document.getElementById('impact-plastic').textContent = imp.plastic;
+      document.getElementById('impact-paper').textContent = imp.paper;
+      document.getElementById('impact-glass').textContent = imp.glass;
+      document.getElementById('impact-general').textContent = imp.general;
+
+      const recentWrap = document.getElementById('home-recent-list');
+      recentWrap.innerHTML = state.feed.slice(0, 2).map(item => `
+        <div onclick="switchTab('feed')" class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm flex items-center gap-3 cursor-pointer hover:border-eco-200 transition">
+          <img src="${item.photo}" alt="${item.category}" class="w-14 h-14 rounded-xl object-cover flex-shrink-0 bg-slate-100" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-slate-900 truncate">${item.userName} • ${item.className}</p>
+              <span class="text-[11px] font-extrabold text-eco-700">+${item.xp} XP</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">${item.location}</p>
+            <div class="flex items-center gap-2 mt-1.5">
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getCategoryBadgeClasses(item.category)}">
+                ${getCategoryEmoji(item.category)} ${item.category}
+              </span>
+              <span class="text-[10px] text-slate-400">${item.timestamp}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderQuests() {
+      const questsList = document.getElementById('quests-list');
+      questsList.innerHTML = state.quests.map(q => {
+        const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+        const isDone = q.progress >= q.target;
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-eco-50 flex items-center justify-center text-xl">${q.icon}</div>
+                <div>
+                  <h4 class="text-xs font-bold text-slate-900">${q.title}</h4>
+                  <p class="text-[11px] text-eco-700 font-bold mt-0.5">+${q.xp} XP шагнал</p>
+                </div>
+              </div>
+              ${q.claimed
+                ? `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">Авсан ✓</span>`
+                : isDone
+                  ? `<button onclick="claimQuest('${q.id}')" class="px-3 py-1.5 rounded-xl bg-eco-600 hover:bg-eco-700 active:scale-95 text-white text-[11px] font-extrabold shadow-sm transition">Авах</button>`
+                  : `<span class="text-[11px] font-bold text-slate-400">${q.progress}/${q.target}</span>`
+              }
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-3">
+              <div class="h-full bg-gradient-to-r from-eco-500 to-emerald-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const badgesGrid = document.getElementById('badges-grid');
+      badgesGrid.innerHTML = state.badges.map(b => `
+        <div class="rounded-2xl p-3.5 border text-center transition ${b.unlocked ? 'bg-white border-eco-200 shadow-sm' : 'bg-slate-100/70 border-slate-200 opacity-70'}">
+          <div class="text-3xl mb-1.5 ${b.unlocked ? '' : 'grayscale'}">${b.icon}</div>
+          <h4 class="text-xs font-extrabold text-slate-900">${b.name}</h4>
+          <p class="text-[10px] text-slate-500 mt-0.5">${b.desc}</p>
+          <div class="mt-2">
+            ${b.unlocked
+              ? `<span class="inline-block px-2 py-0.5 rounded-full bg-eco-100 text-eco-800 text-[9px] font-bold">Нээгдсэн</span>`
+              : `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-200 text-slate-500 text-[9px] font-bold">Түгжээтэй</span>`
+            }
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function claimQuest(questId) {
+      const q = state.quests.find(x => x.id === questId);
+      if (!q || q.claimed || q.progress < q.target) return;
+      q.claimed = true;
+      state.currentUser.xp += q.xp;
+      const me = state.students.find(s => s.id === state.currentUser.id);
+      if (me) me.xp = state.currentUser.xp;
+      checkAndUnlockBadges();
+      saveState();
+      showToast(`Даалгавар биелсэн! +${q.xp} XP авлаа`, '🎁');
+      renderQuests();
+    }
+
+    function setFeedFilter(filter) {
+      activeFeedFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        if (active) {
+          btn.className = 'filter-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-eco-600 text-white shadow-sm';
+        } else {
+          btn.className = 'filter-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200';
+        }
+      });
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const filtered = activeFeedFilter === 'Бүгд'
+        ? state.feed
+        : state.feed.filter(item => item.category === activeFeedFilter);
+
+      document.getElementById('feed-count-badge').textContent = `${filtered.length} бичлэг`;
+      const feedList = document.getElementById('feed-list');
+
+      if (filtered.length === 0) {
+        feedList.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-100 text-xs text-slate-500">Энэ ангилалд бичлэг олдсонгүй.</div>`;
+        return;
+      }
+
+      feedList.innerHTML = filtered.map(item => `
+        <article class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+          <div class="p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-eco-100 text-eco-800 font-extrabold text-sm flex items-center justify-center">
+                ${item.userName.charAt(0)}
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h4 class="text-xs font-bold text-slate-900">${item.userName}</h4>
+                  <span class="text-[10px] font-semibold text-slate-500">• ${item.className}</span>
+                </div>
+                <p class="text-[10px] text-slate-400">${item.timestamp}</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-extrabold text-eco-700 bg-eco-50 border border-eco-200 px-2.5 py-1 rounded-full">
+              +${item.xp} XP
+            </span>
+          </div>
+
+          <div class="relative bg-slate-100">
+            <img src="${item.photo}" alt="${item.location}" class="w-full h-52 object-cover" onerror="this.src='https://placehold.co/600x360/dcfce7/166534?text=Eco+School'" />
+            <span class="absolute bottom-2.5 left-2.5 text-[10px] font-bold px-2.5 py-1 rounded-full border backdrop-blur-sm bg-white/90 ${getCategoryBadgeClasses(item.category)}">
+              ${getCategoryEmoji(item.category)} ${item.category}
+            </span>
+            ${item.verified ? `
+              <span class="absolute bottom-2.5 right-2.5 text-[10px] font-bold px-2 py-1 rounded-full bg-emerald-600/90 text-white backdrop-blur-sm">
+                ✓ Баталгаажсан
+              </span>
+            ` : ''}
+          </div>
+
+          <div class="p-3.5">
+            <p class="text-xs text-slate-800 font-semibold flex items-center gap-1.5">
+              <span>📍</span><span>${item.location}</span>
+            </p>
+            ${item.note ? `<p class="text-xs text-slate-600 mt-1">${item.note}</p>` : ''}
+            <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100">
+              <button onclick="toggleVerify('${item.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${item.liked ? 'bg-eco-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                <span>${item.liked ? '✓' : '👍'}</span>
+                <span>Батлах / Зөв (${item.likes})</span>
+              </button>
+              <span class="text-[10px] font-medium text-slate-400">
+                ${item.verified ? 'Хамт олон баталсан' : 'Баталгаажуулалт хүлээж байна'}
+              </span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function toggleVerify(feedId) {
+      const item = state.feed.find(f => f.id === feedId);
+      if (!item) return;
+      if (!item.liked) {
+        item.liked = true;
+        item.likes += 1;
+        state.currentUser.xp += 2;
+        state.currentUser.verificationsDone += 1;
+        const me = state.students.find(s => s.id === state.currentUser.id);
+        if (me) me.xp = state.currentUser.xp;
+
+        const q3 = state.quests.find(q => q.id === 'q3');
+        if (q3 && q3.progress < q3.target) q3.progress += 1;
+
+        if (item.likes >= 5) item.verified = true;
+        checkAndUnlockBadges();
+        showToast('Зураг баталгаажууллаа! +2 XP', '👏');
+      } else {
+        item.liked = false;
+        item.likes -= 1;
+      }
+      saveState();
+      renderFeed();
+    }
+
+    function switchLeaderboardMode(mode) {
+      leaderboardMode = mode;
+      const btnStudents = document.getElementById('lb-tab-students');
+      const btnClasses = document.getElementById('lb-tab-classes');
+      if (mode === 'students') {
+        btnStudents.className = 'py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+        btnClasses.className = 'py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        btnClasses.className = 'py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+        btnStudents.className = 'py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboard-list');
+      if (leaderboardMode === 'students') {
+        const sorted = getSortedStudents();
+        list.innerHTML = sorted.map((s, idx) => {
+          const isMe = s.id === state.currentUser.id;
+          const level = Math.floor(s.xp / 100) + 1;
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+          return `
+            <div class="rounded-2xl p-3.5 flex items-center justify-between border transition ${isMe ? 'bg-eco-50 border-eco-300 shadow-sm' : 'bg-white border-slate-100 shadow-sm'}">
+              <div class="flex items-center gap-3">
+                <div class="w-7 text-center font-extrabold text-sm ${idx < 3 ? 'text-lg' : 'text-slate-400'}">${medal}</div>
+                <div class="w-10 h-10 rounded-xl ${isMe ? 'bg-eco-600 text-white' : 'bg-slate-100 text-slate-700'} font-extrabold text-sm flex items-center justify-center">
+                  ${s.avatar}
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h4 class="text-xs font-bold text-slate-900">${s.name}</h4>
+                    ${isMe ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-eco-600 text-white">Би</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-500 font-medium">${s.className} • Түвшин ${level} • 🏅 ${s.badges || 1}</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-eco-700">${s.xp}</div>
+                <div class="text-[10px] font-semibold text-slate-400">XP</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const classes = getClassRankings();
+        list.innerHTML = classes.map((c, idx) => {
+          const isMyClass = c.className === state.currentUser.className;
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+          return `
+            <div class="rounded-2xl p-4 flex items-center justify-between border transition ${isMyClass ? 'bg-eco-50 border-eco-300 shadow-sm' : 'bg-white border-slate-100 shadow-sm'}">
+              <div class="flex items-center gap-3">
+                <div class="w-7 text-center font-extrabold text-sm ${idx < 3 ? 'text-lg' : 'text-slate-400'}">${medal}</div>
+                <div class="w-11 h-11 rounded-2xl ${isMyClass ? 'bg-eco-600 text-white' : 'bg-slate-100 text-slate-800'} font-extrabold text-sm flex items-center justify-center">
+                  ${c.className}
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900">${c.className} анги</h4>
+                  <p class="text-[11px] text-slate-500 font-medium">${c.members} идэвхтэй сурагч</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-base font-extrabold text-eco-700">${c.xp}</div>
+                <div class="text-[10px] font-semibold text-slate-400">Нийт XP</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Category buttons
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.classList.remove('selected', 'border-eco-600', 'bg-eco-50');
+          b.classList.add('border-slate-200', 'bg-white');
+        });
+        btn.classList.add('selected', 'border-eco-600', 'bg-eco-50');
+        btn.classList.remove('border-slate-200', 'bg-white');
+        selectedCategory = btn.dataset.category;
+        selectedXP = parseInt(btn.dataset.xp, 10);
+        document.getElementById('submit-xp-label').textContent = `+${selectedXP} XP`;
+      });
+    });
+
+    // Photo input preview
+    const photoInput = document.getElementById('photo-input');
+    const photoPlaceholder = document.getElementById('photo-placeholder');
+    const photoPreviewWrap = document.getElementById('photo-preview-wrap');
+    const photoPreview = document.getElementById('photo-preview');
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        uploadedPhotoDataUrl = ev.target.result;
+        photoPreview.src = uploadedPhotoDataUrl;
+        photoPlaceholder.classList.add('hidden');
+        photoPreviewWrap.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('remove-photo-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      uploadedPhotoDataUrl = null;
+      photoInput.value = '';
+      photoPreview.src = '';
+      photoPreviewWrap.classList.add('hidden');
+      photoPlaceholder.classList.remove('hidden');
+    });
+
+    // Submit form handler
+    document.getElementById('submit-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const locationVal = document.getElementById('location-select').value;
+      const noteVal = document.getElementById('note-input').value.trim();
+      const fallbackPhoto = `https://placehold.co/600x360/dcfce7/166534?text=${encodeURIComponent(selectedCategory + ' цэвэрлэсэн')}`;
+
+      const newEntry = {
+        id: 'f_' + Date.now(),
+        userName: state.currentUser.name,
+        className: state.currentUser.className,
+        category: selectedCategory,
+        xp: selectedXP,
+        location: locationVal,
+        note: noteVal,
+        timestamp: formatNowTimestamp(),
+        likes: 0,
+        liked: false,
+        verified: false,
+        photo: uploadedPhotoDataUrl || fallbackPhoto
+      };
+
+      state.feed.unshift(newEntry);
+      state.currentUser.xp += selectedXP;
+      state.currentUser.totalSubmissions += 1;
+      if (selectedCategory === 'Хуванцар') state.currentUser.plasticSubmissions += 1;
+
+      const meInList = state.students.find(s => s.id === state.currentUser.id);
+      if (meInList) meInList.xp = state.currentUser.xp;
+
+      if (selectedCategory === 'Хуванцар') state.impact.plastic += 1;
+      else if (selectedCategory === 'Цаас') state.impact.paper += 1;
+      else if (selectedCategory === 'Шил/Лааз') state.impact.glass += 1;
+      else state.impact.general += 1;
+
+      // Update quest progress
+      const q1 = state.quests.find(q => q.id === 'q1');
+      if (q1 && q1.progress < q1.target) q1.progress += 1;
+      if (selectedCategory === 'Хуванцар') {
+        const q2 = state.quests.find(q => q.id === 'q2');
+        if (q2 && q2.progress < q2.target) q2.progress += 1;
+      }
+
+      checkAndUnlockBadges();
+      saveState();
+
+      // Reset form
+      document.getElementById('note-input').value = '';
+      uploadedPhotoDataUrl = null;
+      photoInput.value = '';
+      photoPreviewWrap.classList.add('hidden');
+      photoPlaceholder.classList.remove('hidden');
+
+      showToast(`Баяр хүргэе! +${selectedXP} XP авлаа`, '🎉');
+      setFeedFilter('Бүгд');
+      switchTab('feed');
+    });
+
+    // Initialize
+    renderHome();
+  </script>
+</body>
+</html>
