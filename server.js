@@ -115,7 +115,7 @@ const upload = multer({
   dest: uploadDir,
   limits: { fileSize: 25 * 1024 * 1024 },
   fileFilter(req, file, cb) {
-    cb(null, /^(image|video)\//.test(file.mimetype));
+    cb(null, /^image\//.test(file.mimetype));
   }
 });
 
@@ -170,8 +170,14 @@ app.post('/api/auth/login', (req, res) => {
 app.get('/api/me', auth, (req, res) => res.json(publicUser(req.user)));
 
 app.post('/api/submissions', auth, upload.single('media'), (req, res) => {
-  const { category, location, note } = req.body;
-  if (!req.file) return res.status(400).json({ error: 'Зураг эсвэл бичлэг шаардлагатай' });
+  const { category, location, note, binPhotoConfirmed } = req.body;
+  if (!req.file) return res.status(400).json({ error: 'Хогийн савны зураг шаардлагатай' });
+  if (!/^image\//.test(req.file.mimetype)) {
+    return res.status(400).json({ error: 'Зөвхөн зураг оруулах боломжтой' });
+  }
+  if (binPhotoConfirmed !== 'true' && binPhotoConfirmed !== true) {
+    return res.status(400).json({ error: 'Хогийн савны жинхэнэ зураг гэдгийг батална уу' });
+  }
 
   const fileBuffer = fs.readFileSync(req.file.path);
   const mediaHash = crypto.createHash('sha256').update(fileBuffer).digest('hex');

@@ -502,8 +502,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                 </div>
-                <span class="text-xs font-bold text-slate-800">Камер нээх / Зураг эсвэл бичлэг сонгох</span>
-                <span class="text-[10px] text-slate-400 mt-0.5">Огноо, цаг автоматаар тэмдэглэгдэнэ</span>
+                <span class="text-xs font-bold text-slate-800">Камер нээж хогийн савны зураг авах</span>
+                <span class="text-[10px] text-slate-400 mt-0.5">Зөвхөн хогийн савны цэвэрлэгээг харуулсан жинхэнэ зураг</span>
               </div>
               <div id="photo-preview-wrap" class="hidden relative">
                 <img id="photo-preview" src="" alt="Зурагны урьдчилсан харагдац" class="hidden w-full h-44 object-cover" />
@@ -515,7 +515,11 @@
                 </button>
               </div>
             </label>
-            <input type="file" id="photo-input" accept="image/*,video/*" capture="environment" class="hidden" />
+            <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden" />
+            <label class="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-left">
+              <input id="bin-photo-confirm" type="checkbox" class="mt-0.5 h-4 w-4 accent-blue-600" />
+              <span class="text-[11px] font-semibold text-amber-800">Энэ нь хогийн савны цэвэрлэгээг харуулсан жинхэнэ зураг гэдгийг баталж байна.</span>
+            </label>
           </div>
 
           <!-- Location / Area Dropdown -->
@@ -726,12 +730,12 @@
         verificationsDone: 1,
       },
       students: [
-        { id: 'u2', name: 'Саруул', className: '10А', xp: 340, avatar: 'С', badges: 3 },
-        { id: 'u1', name: 'Бат-Эрдэнэ', className: '10А', xp: 285, avatar: 'Б', badges: 2 },
-        { id: 'u3', name: 'Тэмүүлэн', className: '11Б', xp: 260, avatar: 'Т', badges: 2 },
-        { id: 'u4', name: 'Анужин', className: '11А', xp: 245, avatar: 'А', badges: 2 },
-        { id: 'u5', name: 'Мөнх-Оргил', className: '10Б', xp: 210, avatar: 'М', badges: 1 },
-        { id: 'u6', name: 'Номин-Эрдэнэ', className: '12А', xp: 295, avatar: 'Н', badges: 3 },
+        { id: 'u2', name: 'Саруул', className: '10А', schoolName: '1-р дунд сургууль', xp: 340, avatar: 'С', badges: 3 },
+        { id: 'u1', name: 'Бат-Эрдэнэ', className: '10А', schoolName: '1-р дунд сургууль', xp: 285, avatar: 'Б', badges: 2 },
+        { id: 'u3', name: 'Тэмүүлэн', className: '11Б', schoolName: '1-р дунд сургууль', xp: 260, avatar: 'Т', badges: 2 },
+        { id: 'u4', name: 'Анужин', className: '11А', schoolName: '1-р дунд сургууль', xp: 245, avatar: 'А', badges: 2 },
+        { id: 'u5', name: 'Мөнх-Оргил', className: '10Б', schoolName: '1-р дунд сургууль', xp: 210, avatar: 'М', badges: 1 },
+        { id: 'u6', name: 'Номин-Эрдэнэ', className: '12А', schoolName: '1-р дунд сургууль', xp: 295, avatar: 'Н', badges: 3 },
       ],
       impact: { plastic: 42, paper: 28, glass: 19, general: 35 },
       quests: [
@@ -746,7 +750,7 @@
         { id: 'b4', name: 'Ногоон баатар', desc: '5+ удаа баталгаажуулсан', icon: '🦸', unlocked: false },
         { id: 'b7', name: 'Эко од', desc: '500 XP цуглуулсан', icon: '🌟', unlocked: false },
         { id: 'b8', name: 'Идэвхтэй иргэн', desc: '10 удаа зураг баталсан', icon: '🛡️', unlocked: false },
-        { id: 'b9', name: 'Тэргүүлэгч', desc: 'Top 5-д багтаж байр эзэлсэн', icon: '🏆', unlocked: false },
+        { id: 'b9', name: 'Тэргүүлэгч', desc: 'Сургуулийнхаа Top 5-д багтаж байр эзэлсэн', icon: '🏆', unlocked: false },
       ],
       feed: [
         {
@@ -811,6 +815,11 @@
     let state = loadState();
     if (typeof state.currentUser.registered !== 'boolean') state.currentUser.registered = false;
     if (!state.currentUser.schoolName) state.currentUser.schoolName = '1-р дунд сургууль';
+    const currentStudent = state.students.find(s => s.id === state.currentUser.id);
+    if (currentStudent) {
+      currentStudent.schoolName = state.currentUser.schoolName;
+      currentStudent.className = state.currentUser.className;
+    }
     if (typeof state.currentUser.plasticSubmissions !== 'number') state.currentUser.plasticSubmissions = 1;
     if (typeof state.currentUser.verificationsDone !== 'number') state.currentUser.verificationsDone = 1;
     if (!state.currentUser.lastXpDate) state.currentUser.lastXpDate = null;
@@ -975,12 +984,20 @@
     }
 
     function getSortedStudents() {
+      return [...state.students]
+        .filter(s => s.schoolName === state.currentUser.schoolName)
+        .sort((a, b) => b.xp - a.xp);
+    }
+
+    function getAllSortedStudents() {
       return [...state.students].sort((a, b) => b.xp - a.xp);
     }
 
     function getClassRankings() {
       const map = {};
-      state.students.forEach(s => {
+      state.students
+        .filter(s => s.schoolName === state.currentUser.schoolName)
+        .forEach(s => {
         if (!map[s.className]) map[s.className] = { className: s.className, xp: 0, members: 0 };
         map[s.className].xp += s.xp;
         map[s.className].members += 1;
@@ -1323,17 +1340,22 @@
     const photoPreview = document.getElementById('photo-preview');
     const videoPreview = document.getElementById('video-preview');
     const submitMediaBtn = document.getElementById('submit-media-btn');
+    const binPhotoConfirm = document.getElementById('bin-photo-confirm');
 
     function updateSubmitMediaState() {
       const hasMedia = Boolean(selectedMediaFile && uploadedPhotoDataUrl);
-      submitMediaBtn.disabled = !hasMedia;
-      submitMediaBtn.className = hasMedia
+      const confirmedBinPhoto = Boolean(binPhotoConfirm?.checked);
+      const canSubmit = hasMedia && confirmedBinPhoto;
+      submitMediaBtn.disabled = !canSubmit;
+      submitMediaBtn.className = canSubmit
         ? 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-eco-600 to-sky-600 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-eco-600/25 transition flex items-center justify-center gap-2'
         : 'w-full py-3.5 rounded-2xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold text-sm shadow-none transition flex items-center justify-center gap-2';
-      submitMediaBtn.innerHTML = hasMedia
+      submitMediaBtn.innerHTML = canSubmit
         ? '<span>Илгээх ба</span><span id="submit-xp-label" class="bg-white/20 px-2 py-0.5 rounded-lg text-xs">+' + selectedXP + ' XP</span><span>авах</span>'
-        : '<span>Зураг/бичлэг сонгоно</span><span class="text-[10px]">XP өгөгдөхгүй</span>';
+        : '<span>Савны зураг + баталгаажуулалт шаардлагатай</span><span class="text-[10px]">XP өгөгдөхгүй</span>';
     }
+
+    binPhotoConfirm?.addEventListener('change', updateSubmitMediaState);
 
     photoInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -1377,6 +1399,7 @@
       videoPreview.classList.add('hidden');
       photoPreviewWrap.classList.add('hidden');
       photoPlaceholder.classList.remove('hidden');
+      if (binPhotoConfirm) binPhotoConfirm.checked = false;
       updateSubmitMediaState();
     });
 
@@ -1384,7 +1407,11 @@
     document.getElementById('submit-form').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!selectedMediaFile || !uploadedPhotoDataUrl) {
-        showToast('Зураг/бичлэг сонгогдоогүй тул EXP өгөхгүй', '📷');
+        showToast('Хогийн савны зураг сонгогдоогүй тул EXP өгөхгүй', '📷');
+        return;
+      }
+      if (!binPhotoConfirm.checked) {
+        showToast('Хогийн савны жинхэнэ зураг гэдгийг батална уу', '✅');
         return;
       }
       const locationVal = document.getElementById('location-select').value;
@@ -1438,6 +1465,7 @@
       photoInput.value = '';
       photoPreviewWrap.classList.add('hidden');
       photoPlaceholder.classList.remove('hidden');
+      if (binPhotoConfirm) binPhotoConfirm.checked = false;
       updateSubmitMediaState();
 
       showToast(`Баяр хүргэе! +${selectedXP} XP авлаа`, '🎉');
@@ -1496,12 +1524,14 @@
       if (current) {
         current.name = name;
         current.className = className;
+        current.schoolName = schoolName;
         current.avatar = Array.from(name)[0] || 'Б';
       } else {
         state.students.unshift({
           id: state.currentUser.id,
           name,
           className,
+          schoolName,
           xp: state.currentUser.xp,
           avatar: Array.from(name)[0] || 'Б',
           badges: 1,
