@@ -60,6 +60,98 @@
     .toast-animate {
       animation: toastSlide 3s ease-in-out forwards;
     }
+    @media (min-width: 768px) {
+      body {
+        padding: 20px;
+      }
+      #app {
+        max-width: 1280px;
+        min-height: calc(100vh - 40px);
+        max-height: none;
+        border: 1px solid #cbd5e1;
+        border-radius: 24px;
+        box-shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
+      }
+      #main-content {
+        padding: 28px clamp(24px, 4vw, 56px) 36px;
+      }
+      #main-content > section {
+        max-width: 1100px;
+        margin-inline: auto;
+      }
+    }
+    @media (min-width: 1024px) {
+      #app {
+        display: grid;
+        grid-template-columns: 224px minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        height: calc(100vh - 40px);
+        min-height: 680px;
+      }
+      #app > header {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        padding-inline: 28px;
+      }
+      #main-content {
+        grid-column: 2;
+        grid-row: 2;
+        min-width: 0;
+        padding: 32px clamp(28px, 5vw, 72px);
+      }
+      #app > nav {
+        position: relative;
+        grid-column: 1;
+        grid-row: 2;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 24px 14px;
+        border-top: 0;
+        border-right: 1px solid #e2e8f0;
+      }
+      #app > nav button {
+        flex: none;
+        min-height: 48px;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 10px 12px;
+      }
+      #app > nav button span {
+        margin-top: 0;
+        font-size: 13px;
+      }
+      #app > nav button:nth-child(3) > div {
+        width: 20px;
+        height: 20px;
+        margin-top: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: #16a34a;
+        box-shadow: none;
+      }
+      #tab-home:not(.hidden) {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        align-content: start;
+        gap: 20px;
+      }
+      #tab-home:not(.hidden) > * {
+        margin: 0;
+        min-width: 0;
+      }
+      .home-hero { grid-column: span 8; }
+      .home-stats {
+        grid-column: span 4;
+        grid-template-columns: 1fr;
+      }
+      .home-action { grid-column: span 4; }
+      .home-impact { grid-column: span 8; }
+      .home-activity { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body class="flex justify-center items-start min-h-screen sm:py-6">
@@ -101,7 +193,7 @@
       <!-- ==================== TAB 1: HOME (НҮҮР) ==================== -->
       <section id="tab-home" class="space-y-4 animate-pop">
         <!-- Hero User Card -->
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-eco-600 to-teal-700 p-5 text-white shadow-lg shadow-eco-600/20">
+        <div class="home-hero relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-eco-600 to-teal-700 p-5 text-white shadow-lg shadow-eco-600/20">
           <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10"></div>
           <div class="absolute -left-6 -bottom-10 w-28 h-28 rounded-full bg-white/10"></div>
 
@@ -138,7 +230,7 @@
         </div>
 
         <!-- Quick Stats Grid -->
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="home-stats grid grid-cols-3 gap-2.5">
           <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm text-center">
             <div class="text-lg mb-0.5">🔥</div>
             <div id="stat-streak" class="text-base font-extrabold text-slate-900">4 өдөр</div>
@@ -157,7 +249,7 @@
         </div>
 
         <!-- Quick Action Banner -->
-        <button onclick="switchTab('submit')" class="w-full bg-eco-50 hover:bg-eco-100 active:scale-[0.99] transition border border-eco-200 rounded-2xl p-4 flex items-center justify-between text-left group">
+        <button onclick="switchTab('submit')" class="home-action w-full bg-eco-50 hover:bg-eco-100 active:scale-[0.99] transition border border-eco-200 rounded-2xl p-4 flex items-center justify-between text-left group">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-eco-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -176,7 +268,7 @@
         </button>
 
         <!-- Impact Dashboard -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+        <div class="home-impact bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <div>
               <h3 class="text-sm font-bold text-slate-900">Сургуулийн нийт нөлөөлөл</h3>
@@ -217,7 +309,7 @@
         </div>
 
         <!-- Recent Activity Preview -->
-        <div>
+        <div class="home-activity">
           <div class="flex items-center justify-between mb-2.5 px-1">
             <h3 class="text-sm font-bold text-slate-900">Сүүлийн үйл явдлууд</h3>
             <button onclick="switchTab('feed')" class="text-xs font-semibold text-eco-600 hover:text-eco-700">Бүгдийг харах</button>
