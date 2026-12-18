@@ -602,8 +602,8 @@
       <!-- ==================== TAB 5: LEADERBOARD (ТЭРГҮҮЛЭГЧИД) ==================== -->
       <section id="tab-leaderboard" class="hidden space-y-4 animate-pop">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Тэргүүлэгчид</h2>
-          <p class="text-xs text-slate-500">Хамгийн идэвхтэй сурагчид болон ангиудын өрсөлдөөн</p>
+          <h2 class="text-lg font-extrabold text-slate-900">Тэргүүлэгчид — Top 5</h2>
+          <p class="text-xs text-slate-500">Зөвхөн цуглуулсан EXP-ээр эхний 5 сурагч болон анги эрэмбэлнэ</p>
         </div>
 
         <!-- Toggle Tabs -->
@@ -716,6 +716,9 @@
         registered: false,
         schoolName: '1-р дунд сургууль',
         streak: 4,
+        lastXpDate: null,
+        streakShield: 0,
+        xpProtected: false,
         totalSubmissions: 2,
         plasticSubmissions: 1,
         verificationsDone: 1,
@@ -739,6 +742,8 @@
         { id: 'b2', name: 'Цэвэрлэгч', desc: '2+ удаа зураг оруулсан', icon: '🧼', unlocked: true },
         { id: 'b3', name: 'Эко ахлагч', desc: '300+ XP цуглуулсан', icon: '⭐', unlocked: false },
         { id: 'b4', name: 'Ногоон баатар', desc: '5+ удаа баталгаажуулсан', icon: '🦸', unlocked: false },
+        { id: 'b7', name: 'Эко од', desc: '500 XP цуглуулсан', icon: '🌟', unlocked: false },
+        { id: 'b8', name: 'Идэвхтэй иргэн', desc: '10 удаа зураг баталсан', icon: '🛡️', unlocked: false },
       ],
       feed: [
         {
@@ -803,6 +808,10 @@
     let state = loadState();
     if (typeof state.currentUser.registered !== 'boolean') state.currentUser.registered = false;
     if (!state.currentUser.schoolName) state.currentUser.schoolName = '1-р дунд сургууль';
+    if (typeof state.currentUser.plasticSubmissions !== 'number') state.currentUser.plasticSubmissions = 1;
+    if (typeof state.currentUser.verificationsDone !== 'number') state.currentUser.verificationsDone = 1;
+    if (!state.currentUser.lastXpDate) state.currentUser.lastXpDate = null;
+    if (typeof state.currentUser.streakShield !== 'number') state.currentUser.streakShield = 0;
     let selectedCategory = 'Хуванцар';
     let selectedXP = 25;
     let uploadedPhotoDataUrl = null;
@@ -815,7 +824,15 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const stored = JSON.parse(raw);
+          const storedBadges = Array.isArray(stored.badges) ? stored.badges : [];
+          stored.badges = DEFAULT_STATE.badges.map(defaultBadge => {
+            const storedBadge = storedBadges.find(badge => badge.id === defaultBadge.id);
+            return { ...defaultBadge, ...(storedBadge || {}) };
+          });
+          return stored;
+        }
       } catch (e) {
         console.warn('localStorage load failed', e);
       }
@@ -840,11 +857,59 @@
       setTimeout(() => toast.classList.add('hidden'), 3000);
     }
 
+    function todayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function updateXpStreak() {
+      const u = state.currentUser;
+      const today = todayKey();
+      if (u.lastXpDate === today) return;
+
+      if (u.lastXpDate) {
+        const previous = new Date(`${u.lastXpDate}T12:00:00`);
+        const current = new Date(`${today}T12:00:00`);
+        const dayGap = Math.round((current - previous) / 86400000);
+
+        if (dayGap === 1) {
+          u.streak = (u.streak || 0) + 1;
+          if (u.streak >= 15 && u.streakShield === 0) {
+            u.streakShield = 1;
+            showToast('15 өдрийн гал хүрлээ! 1 өдрийн EXP хамгаалалт нээгдлээ', '🔥');
+          }
+        } else if (dayGap === 2 && u.streakShield > 0) {
+          u.streakShield -= 1;
+          u.xpProtected = true;
+          u.streak = (u.streak || 0) + 1;
+          showToast('🔥 1 хамгаалалт хэрэглэгдлээ! EXP хадгалагдлаа', '🛡️');
+        } else {
+          u.streak = 1;
+          u.xpProtected = false;
+        }
+      } else {
+        u.streak = 1;
+      }
+
+      u.lastXpDate = today;
+    }
+
     function formatNowTimestamp() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       return `Өнөөдөр, ${hh}:${mm}`;
+    }
+
+    function getBadgeProgress(badge) {
+      const u = state.currentUser;
+      if (badge.id === 'b1') return { current: u.totalSubmissions, target: 1 };
+      if (badge.id === 'b2') return { current: u.totalSubmissions, target: 2 };
+      if (badge.id === 'b3') return { current: u.xp, target: 300 };
+      if (badge.id === 'b4') return { current: u.verificationsDone, target: 5 };
+      if (badge.id === 'b7') return { current: u.xp, target: 500 };
+      if (badge.id === 'b8') return { current: u.verificationsDone, target: 10 };
+      return { current: 0, target: 1 };
     }
 
     function checkAndUnlockBadges() {
@@ -856,6 +921,8 @@
         if (b.id === 'b2' && u.totalSubmissions >= 2) b.unlocked = true;
         if (b.id === 'b3' && u.xp >= 300) b.unlocked = true;
         if (b.id === 'b4' && u.verificationsDone >= 5) b.unlocked = true;
+        if (b.id === 'b7' && u.xp >= 500) b.unlocked = true;
+        if (b.id === 'b8' && u.verificationsDone >= 10) b.unlocked = true;
         if (b.unlocked) unlockedCount++;
         if (!wasUnlocked && b.unlocked) {
           showToast(`Шинэ тэмдэг нээгдлээ: ${b.name} ${b.icon}`, '🏅');
@@ -863,6 +930,8 @@
       });
       const me = state.students.find(s => s.id === u.id);
       if (me) me.badges = unlockedCount;
+      if (document.getElementById('badges-grid')) renderBadges();
+      renderHome();
       return unlockedCount;
     }
 
@@ -887,7 +956,10 @@
       document.getElementById('main-content').scrollTop = 0;
 
       if (tabId === 'home') renderHome();
-      if (tabId === 'quests') renderQuests();
+      if (tabId === 'quests') {
+        renderQuests();
+        renderBadges();
+      }
       if (tabId === 'feed') renderFeed();
       if (tabId === 'leaderboard') renderLeaderboard();
     }
@@ -933,7 +1005,7 @@
       document.getElementById('home-xp').textContent = xp;
       document.getElementById('home-xp-next').textContent = `Дараагийн түвшинд ${xpToNext} XP`;
       document.getElementById('home-xp-bar').style.width = `${xpInLevel}%`;
-      document.getElementById('header-streak').textContent = `${state.currentUser.streak} өдөр`;
+      document.getElementById('header-streak').textContent = `${state.currentUser.streak} өдөр${state.currentUser.streakShield > 0 ? ' 🛡️' : ''}`;
       document.getElementById('stat-streak').textContent = `${state.currentUser.streak} өдөр`;
 
       const sortedStudents = getSortedStudents();
@@ -1000,9 +1072,16 @@
           </div>
         `;
       }).join('');
+      renderBadges();
+    }
 
+    function renderBadges() {
       const badgesGrid = document.getElementById('badges-grid');
-      badgesGrid.innerHTML = state.badges.map(b => `
+      if (!badgesGrid) return;
+      badgesGrid.innerHTML = state.badges.map(b => {
+        const progress = getBadgeProgress(b);
+        const pct = Math.min(100, Math.round((progress.current / progress.target) * 100));
+        return `
         <div class="rounded-2xl p-3.5 border text-center transition ${b.unlocked ? 'bg-white border-eco-200 shadow-sm' : 'bg-slate-100/70 border-slate-200 opacity-70'}">
           <div class="text-3xl mb-1.5 ${b.unlocked ? '' : 'grayscale'}">${b.icon}</div>
           <h4 class="text-xs font-extrabold text-slate-900">${b.name}</h4>
@@ -1010,11 +1089,11 @@
           <div class="mt-2">
             ${b.unlocked
               ? `<span class="inline-block px-2 py-0.5 rounded-full bg-eco-100 text-eco-800 text-[9px] font-bold">Нээгдсэн</span>`
-              : `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-200 text-slate-500 text-[9px] font-bold">Түгжээтэй</span>`
+              : `<div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden" title="${progress.current}/${progress.target}"><div class="h-full bg-eco-500 rounded-full transition-all duration-500" style="width:${pct}%"></div></div><p class="mt-1 text-[9px] font-bold text-slate-500">${progress.current}/${progress.target}</p>`
             }
           </div>
         </div>
-      `).join('');
+      `}).join('');
     }
 
     function claimQuest(questId) {
@@ -1022,6 +1101,7 @@
       if (!q || q.claimed || q.progress < q.target) return;
       q.claimed = true;
       state.currentUser.xp += q.xp;
+      updateXpStreak();
       const me = state.students.find(s => s.id === state.currentUser.id);
       if (me) me.xp = state.currentUser.xp;
       checkAndUnlockBadges();
@@ -1117,6 +1197,7 @@
         item.liked = true;
         item.likes += 1;
         state.currentUser.xp += 2;
+        updateXpStreak();
         state.currentUser.verificationsDone += 1;
         const me = state.students.find(s => s.id === state.currentUser.id);
         if (me) me.xp = state.currentUser.xp;
@@ -1153,10 +1234,12 @@
       const list = document.getElementById('leaderboard-list');
       if (leaderboardMode === 'students') {
         const sorted = getSortedStudents();
-        list.innerHTML = sorted.map((s, idx) => {
+        const leaderXp = sorted[0]?.xp || 0;
+        list.innerHTML = sorted.slice(0, 5).map((s, idx) => {
           const isMe = s.id === state.currentUser.id;
           const level = Math.floor(s.xp / 100) + 1;
-          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+          const medal = `${idx + 1}`;
+          const xpGap = idx === 0 ? 'Тэргүүн' : `-${leaderXp - s.xp} XP`;
           return `
             <div class="rounded-2xl p-3.5 flex items-center justify-between border transition ${isMe ? 'bg-eco-50 border-eco-300 shadow-sm' : 'bg-white border-slate-100 shadow-sm'}">
               <div class="flex items-center gap-3">
@@ -1172,18 +1255,20 @@
                   <p class="text-[11px] text-slate-500 font-medium">${s.className} • Түвшин ${level} • 🏅 ${s.badges || 1}</p>
                 </div>
               </div>
-              <div class="text-right">
-                <div class="text-sm font-extrabold text-eco-700">${s.xp}</div>
-                <div class="text-[10px] font-semibold text-slate-400">XP</div>
+              <div class="text-right min-w-[74px]">
+                <div class="text-sm font-extrabold text-eco-700">${s.xp} XP</div>
+                <div class="text-[9px] font-bold ${idx === 0 ? 'text-eco-600' : 'text-slate-400'}">${xpGap}</div>
               </div>
             </div>
           `;
         }).join('');
       } else {
         const classes = getClassRankings();
-        list.innerHTML = classes.map((c, idx) => {
+        const leaderXp = classes[0]?.xp || 0;
+        list.innerHTML = classes.slice(0, 5).map((c, idx) => {
           const isMyClass = c.className === state.currentUser.className;
-          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+          const medal = `${idx + 1}`;
+          const xpGap = idx === 0 ? 'Тэргүүн' : `-${leaderXp - c.xp} XP`;
           return `
             <div class="rounded-2xl p-4 flex items-center justify-between border transition ${isMyClass ? 'bg-eco-50 border-eco-300 shadow-sm' : 'bg-white border-slate-100 shadow-sm'}">
               <div class="flex items-center gap-3">
@@ -1196,9 +1281,9 @@
                   <p class="text-[11px] text-slate-500 font-medium">${c.members} идэвхтэй сурагч</p>
                 </div>
               </div>
-              <div class="text-right">
-                <div class="text-base font-extrabold text-eco-700">${c.xp}</div>
-                <div class="text-[10px] font-semibold text-slate-400">Нийт XP</div>
+              <div class="text-right min-w-[74px]">
+                <div class="text-base font-extrabold text-eco-700">${c.xp} XP</div>
+                <div class="text-[9px] font-bold ${idx === 0 ? 'text-eco-600' : 'text-slate-400'}">${xpGap}</div>
               </div>
             </div>
           `;
@@ -1295,6 +1380,7 @@
       state.feed.unshift(newEntry);
       state.currentUser.xp += selectedXP;
       state.currentUser.totalSubmissions += 1;
+      updateXpStreak();
       if (selectedCategory === 'Хуванцар') state.currentUser.plasticSubmissions += 1;
 
       const meInList = state.students.find(s => s.id === state.currentUser.id);
@@ -1400,6 +1486,7 @@
     });
 
     // Initialize
+    checkAndUnlockBadges();
     renderHome();
     if (!state.currentUser.registered) {
       registrationModal.classList.remove('hidden');
