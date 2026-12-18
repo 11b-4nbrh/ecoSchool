@@ -1,0 +1,11 @@
+{
+  "name": "Eco School",
+  "short_name": "Eco School",
+  "description": "Сургуулийн эко цэвэрлэгээний EXP болон тэмдэг апп",
+  "start_url": "./eco_school_app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef7fb",
+  "theme_color": "#167aaa",
+  "icons": []
+}

@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#167aaa" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <title>Eco School — Сургуулийн Эко Апп</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -302,6 +304,9 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="notification-btn" onclick="enableDailyReminder()" type="button" title="Өдрийн сануулга" aria-label="Өдрийн сануулга" class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 border border-sky-100 flex items-center justify-center">
+          🔔
+        </button>
         <button onclick="switchTab('submit')" type="button" title="Зураг/бичлэг оруулах" aria-label="Зураг/бичлэг оруулах" class="quick-photo-btn w-9 h-9 rounded-xl text-white flex items-center justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -319,6 +324,13 @@
 
     <!-- Scrollable Main Content -->
     <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar pb-24 px-4 pt-4">
+      <div id="daily-reminder" class="hidden mb-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-extrabold text-sky-900">Өнөөдрийн EXP + галгаа бүү алдааарай</p>
+          <p id="daily-reminder-text" class="mt-0.5 text-[10px] font-medium text-sky-700">Жинхэнэ хог цэвэрлээд зургаа илгээгээрэй.</p>
+        </div>
+        <button onclick="switchTab('submit')" type="button" class="shrink-0 rounded-xl bg-sky-700 px-3 py-2 text-[11px] font-extrabold text-white">Оруулах</button>
+      </div>
 
       <!-- ==================== TAB 1: HOME (НҮҮР) ==================== -->
       <section id="tab-home" class="space-y-4 animate-pop">
@@ -849,6 +861,7 @@
     let uploadedMediaType = 'image';
     let registrationMediaType = 'image';
     let registrationMediaUrl = null;
+    let dailyReminderTimer = null;
 
     function loadState() {
       try {
@@ -878,6 +891,61 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         console.warn('localStorage save failed', e);
+      }
+    }
+
+    function enableDailyReminder() {
+      if (!('Notification' in window)) {
+        showToast('Энэ browser notification дэмждэггүй', '🔕');
+        return;
+      }
+
+      Notification.requestPermission().then(permission => {
+        localStorage.setItem('eco_daily_notifications', permission);
+        updateReminderButton(permission);
+        if (permission === 'granted') {
+          showToast('Өдөр тутмын сануулга идэвхжлээ', '🔔');
+          scheduleDailyReminder();
+        } else {
+          showToast('Notification зөвшөөрөл олгогдоогүй', '🔕');
+        }
+      });
+    }
+
+    function updateReminderButton(permission = localStorage.getItem('eco_daily_notifications')) {
+      const button = document.getElementById('notification-btn');
+      if (!button) return;
+      button.textContent = permission === 'granted' ? '🔔' : '🔕';
+      button.title = permission === 'granted' ? 'Өдрийн сануулга идэвхтэй' : 'Өдрийн сануулга идэвхжүүлэх';
+    }
+
+    function scheduleDailyReminder() {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      clearInterval(dailyReminderTimer);
+      dailyReminderTimer = setInterval(() => {
+        runDailyReminderCheck();
+      }, 60 * 60 * 1000);
+      runDailyReminderCheck();
+    }
+
+    function runDailyReminderCheck() {
+      const today = todayKey();
+      const lastXpDate = state.currentUser.lastXpDate;
+      const reminderKey = `eco_reminder_${today}`;
+      if (lastXpDate === today) {
+        document.getElementById('daily-reminder')?.classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('daily-reminder')?.classList.remove('hidden');
+      document.getElementById('daily-reminder-text').textContent = `Одоогийн streak: ${state.currentUser.streak || 0} өдөр. Өнөөдрийг алдаарай.`;
+
+      if (Notification.permission === 'granted' && !localStorage.getItem(reminderKey)) {
+        new Notification('Eco School — Өнөөдрийн EXP', {
+          body: `Өнөөдрийн хог цэвэрлэгээг илгээж streak-ээ хадгална уу.`,
+          icon: 'https://placehold.co/192x192/dcfce7/166534?text=Eco'
+        });
+        localStorage.setItem(reminderKey, 'sent');
       }
     }
 
@@ -1577,6 +1645,14 @@
       registrationModal.classList.remove('hidden');
     }
     updateSubmitMediaState();
+    updateReminderButton();
+    runDailyReminderCheck();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js').catch(console.warn);
+    }
+    if (localStorage.getItem('eco_daily_notifications') === 'granted') {
+      scheduleDailyReminder();
+    }
   </script>
 </body>
 </html>
