@@ -547,8 +547,10 @@
 
           <!-- Submit Button -->
           <button
+            id="submit-media-btn"
             type="submit"
-            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-eco-600 to-emerald-600 hover:from-eco-700 hover:to-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-eco-600/25 transition flex items-center justify-center gap-2"
+            disabled
+            class="w-full py-3.5 rounded-2xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold text-sm shadow-none transition flex items-center justify-center gap-2"
           >
             <span>Илгээх ба</span>
             <span id="submit-xp-label" class="bg-white/20 px-2 py-0.5 rounded-lg text-xs">+25 XP</span>
@@ -815,6 +817,7 @@
     let selectedCategory = 'Хуванцар';
     let selectedXP = 25;
     let uploadedPhotoDataUrl = null;
+    let selectedMediaFile = null;
     let leaderboardMode = 'students';
     let activeFeedFilter = 'Бүгд';
     let uploadedMediaType = 'image';
@@ -1302,7 +1305,7 @@
         btn.classList.remove('border-slate-200', 'bg-white');
         selectedCategory = btn.dataset.category;
         selectedXP = parseInt(btn.dataset.xp, 10);
-        document.getElementById('submit-xp-label').textContent = `+${selectedXP} XP`;
+        updateSubmitMediaState();
       });
     });
 
@@ -1312,10 +1315,23 @@
     const photoPreviewWrap = document.getElementById('photo-preview-wrap');
     const photoPreview = document.getElementById('photo-preview');
     const videoPreview = document.getElementById('video-preview');
+    const submitMediaBtn = document.getElementById('submit-media-btn');
+
+    function updateSubmitMediaState() {
+      const hasMedia = Boolean(selectedMediaFile && uploadedPhotoDataUrl);
+      submitMediaBtn.disabled = !hasMedia;
+      submitMediaBtn.className = hasMedia
+        ? 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-eco-600 to-sky-600 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-eco-600/25 transition flex items-center justify-center gap-2'
+        : 'w-full py-3.5 rounded-2xl bg-slate-300 text-slate-500 cursor-not-allowed font-extrabold text-sm shadow-none transition flex items-center justify-center gap-2';
+      submitMediaBtn.innerHTML = hasMedia
+        ? '<span>Илгээх ба</span><span id="submit-xp-label" class="bg-white/20 px-2 py-0.5 rounded-lg text-xs">+' + selectedXP + ' XP</span><span>авах</span>'
+        : '<span>Зураг/бичлэг сонгоно</span><span class="text-[10px]">XP өгөгдөхгүй</span>';
+    }
 
     photoInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      selectedMediaFile = file;
       uploadedMediaType = file.type.startsWith('video/') ? 'video' : 'image';
       if (uploadedMediaType === 'video') {
         uploadedPhotoDataUrl = URL.createObjectURL(file);
@@ -1337,12 +1353,14 @@
       }
       photoPlaceholder.classList.add('hidden');
       photoPreviewWrap.classList.remove('hidden');
+      updateSubmitMediaState();
     });
 
     document.getElementById('remove-photo-btn').addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       uploadedPhotoDataUrl = null;
+      selectedMediaFile = null;
       uploadedMediaType = 'image';
       photoInput.value = '';
       photoPreview.src = '';
@@ -1352,15 +1370,18 @@
       videoPreview.classList.add('hidden');
       photoPreviewWrap.classList.add('hidden');
       photoPlaceholder.classList.remove('hidden');
+      updateSubmitMediaState();
     });
 
     // Submit form handler
     document.getElementById('submit-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!selectedMediaFile || !uploadedPhotoDataUrl) {
+        showToast('Зураг/бичлэг сонгогдоогүй тул EXP өгөхгүй', '📷');
+        return;
+      }
       const locationVal = document.getElementById('location-select').value;
       const noteVal = document.getElementById('note-input').value.trim();
-      const fallbackPhoto = `https://placehold.co/600x360/dcfce7/166534?text=${encodeURIComponent(selectedCategory + ' цэвэрлэсэн')}`;
-
       const newEntry = {
         id: 'f_' + Date.now(),
         userName: state.currentUser.name,
@@ -1373,7 +1394,7 @@
         likes: 0,
         liked: false,
         verified: false,
-        photo: uploadedPhotoDataUrl || fallbackPhoto,
+        photo: uploadedPhotoDataUrl,
         mediaType: uploadedMediaType
       };
 
@@ -1405,10 +1426,12 @@
       // Reset form
       document.getElementById('note-input').value = '';
       uploadedPhotoDataUrl = null;
+      selectedMediaFile = null;
       uploadedMediaType = 'image';
       photoInput.value = '';
       photoPreviewWrap.classList.add('hidden');
       photoPlaceholder.classList.remove('hidden');
+      updateSubmitMediaState();
 
       showToast(`Баяр хүргэе! +${selectedXP} XP авлаа`, '🎉');
       setFeedFilter('Бүгд');
@@ -1491,6 +1514,7 @@
     if (!state.currentUser.registered) {
       registrationModal.classList.remove('hidden');
     }
+    updateSubmitMediaState();
   </script>
 </body>
 </html>
