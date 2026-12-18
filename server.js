@@ -186,7 +186,7 @@ app.post('/api/submissions', auth, upload.single('media'), (req, res) => {
     return res.status(409).json({ error: 'Ижил зураг/бичлэг аль хэдийн бүртгэгдсэн байна' });
   }
 
-  const xpByCategory = { 'Хуванцар': 25, 'Цаасан хог': 20, 'Шил': 30, 'Сав': 30, 'Энгийн хог': 10 };
+  const xpByCategory = { 'Хуванцар': 10, 'Цаасан хог': 5, 'Шил': 15, 'Сав': 15, 'Энгийн хог': 3 };
   const xp = xpByCategory[category] || 10;
   const mediaName = `${crypto.randomUUID()}${path.extname(req.file.originalname || '')}`;
   fs.renameSync(req.file.path, path.join(uploadDir, mediaName));
